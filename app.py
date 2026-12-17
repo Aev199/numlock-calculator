@@ -25,7 +25,10 @@ from calc_engine import (
     serialize_dimensions,
 )
 from history_rules import history_worthy
-from hotkey_config import DEFAULT_HOTKEY, validate_hotkey
+from hotkey_config import (
+    DEFAULT_HOTKEY, NAVIGATION_PROFILES, navigation_hotkey_conflict,
+    normalize_navigation_profile, validate_hotkey,
+)
 from interpolation import (
     calculate as calculate_interpolation,
     normalize_state as normalize_interpolation_state,
@@ -212,6 +215,10 @@ class AppApi:
         self._ui_settings["global_hotkey"] = (
             saved_hotkey.hotkey if saved_hotkey.ok else DEFAULT_HOTKEY
         )
+        navigation_profile = normalize_navigation_profile(self._ui_settings.get("navigation_profile"))
+        if navigation_hotkey_conflict(navigation_profile, self._ui_settings["global_hotkey"]):
+            navigation_profile = "off"  # preserve an existing global shortcut
+        self._ui_settings["navigation_profile"] = navigation_profile
         self._ui_settings["select_result_on_enter"] = _coerce_bool(
             self._ui_settings.get("select_result_on_enter", True),
             True,
@@ -344,7 +351,13 @@ class AppApi:
                 "motion",
             }
             for key, value in settings.items():
-                if key == "accent":
+                if key == "navigation_profile":
+                    if (
+                        isinstance(value, str) and value in NAVIGATION_PROFILES
+                        and not navigation_hotkey_conflict(value, self._ui_settings["global_hotkey"])
+                    ):
+                        self._ui_settings[key] = value
+                elif key == "accent":
                     self._ui_settings[key] = value if value in ACCENTS else ACCENTS[0]
                 elif key in allowed:
                     self._ui_settings[key] = (
@@ -396,6 +409,11 @@ class AppApi:
         if not validation.ok:
             return validation.as_dict()
 
+        with self._lock:
+            if navigation_hotkey_conflict(self._ui_settings["navigation_profile"], validation.hotkey):
+                return validation.as_dict() | {
+                    "ok": False, "error": "Комбинация уже используется для навигации NumCalc",
+                }
         configure = globals().get("configure_global_hotkey")
         if callable(configure):
             result = configure(validation.hotkey)

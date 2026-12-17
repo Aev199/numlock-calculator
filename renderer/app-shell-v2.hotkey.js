@@ -139,6 +139,18 @@
       </section>
       <div class="settings-divider" aria-hidden="true"></div>
       <section class="settings-section">
+        <label class="settings-label" for="navigationProfileSelect">Горячие клавиши навигации</label>
+        <select id="navigationProfileSelect" class="settings-select" aria-describedby="navigationProfileHelp">
+          <option value="alt_arrows">Alt + стрелки (по умолчанию)</option>
+          <option value="ctrl_shift_wasd">Ctrl+Shift + WASD</option>
+          <option value="ctrl_shift_arrows">Ctrl+Shift + стрелки</option>
+          <option value="off">Отключены</option>
+        </select>
+        <p class="settings-help" id="navigationProfileHelp"></p>
+        <div class="hotkey-status" id="navigationProfileStatus" role="status"></div>
+      </section>
+      <div class="settings-divider" aria-hidden="true"></div>
+      <section class="settings-section">
         <label class="settings-label" for="globalHotkeyCapture">Глобальная клавиша</label>
         <div class="hotkey-capture-row">
           <input class="hotkey-capture" id="globalHotkeyCapture" type="text" readonly
@@ -168,6 +180,41 @@
     const selectResultOnEnter = content.querySelector('#selectResultOnEnter');
     const focusCalculatorOnRestore = content.querySelector('#focusCalculatorOnRestore');
     const behaviorStatus = content.querySelector('#behaviorStatus');
+    const navigationSelect = content.querySelector('#navigationProfileSelect');
+    const navigationHelp = content.querySelector('#navigationProfileHelp');
+    const navigationStatus = content.querySelector('#navigationProfileStatus');
+    function refreshNavigationHelp() {
+      const profile = navigationProfile();
+      navigationSelect.value = profile;
+      const [modes, up, down] = navigationLabels();
+      navigationHelp.textContent = up
+        ? modes + ' — вкладки; ' + up + ' — компактный, ' + down + ' — полный.'
+          + (profile === 'ctrl_shift_arrows' ? ' Эти сочетания заменят выделение текста со стрелками.' : '')
+        : 'Вкладки и компактный режим доступны через интерфейс.';
+      const compactHelp = content.querySelector('.settings-compact-help');
+      if (compactHelp) compactHelp.textContent = compactNavigationHelp();
+    }
+    refreshNavigationHelp();
+    navigationSelect.addEventListener('change', async () => {
+      const requested = navigationSelect.value;
+      navigationSelect.disabled = true;
+      navigationStatus.textContent = '';
+      navigationStatus.className = 'hotkey-status';
+      try {
+        const response = await state.api.set_ui_settings({ navigation_profile: requested });
+        state.ui = { ...state.ui, ...(response || {}) };
+        if (navigationProfile() !== requested) {
+          navigationStatus.textContent = 'Сочетание занято глобальной клавишей NumCalc.';
+          navigationStatus.className = 'hotkey-status error';
+        }
+      } catch (_) {
+        navigationStatus.textContent = 'Не удалось сохранить настройку';
+        navigationStatus.className = 'hotkey-status error';
+      } finally {
+        navigationSelect.disabled = false;
+        refreshNavigationHelp();
+      }
+    });
     let pending = state.ui.global_hotkey || 'num lock';
     capture.value = hotkeyDisplay(pending);
     formatSelect.value = state.settings.number_format || 'auto';

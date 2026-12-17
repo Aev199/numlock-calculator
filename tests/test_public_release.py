@@ -117,7 +117,7 @@ class PublicReleaseTests(unittest.TestCase):
             "BSD License",
         )
 
-    def test_release_workflow_publishes_only_on_matching_tag(self):
+    def test_release_workflow_publishes_only_on_explicit_matching_ref(self):
         workflow = (ROOT / ".github/workflows/release.yml").read_text(
             encoding="utf-8"
         )
@@ -125,7 +125,14 @@ class PublicReleaseTests(unittest.TestCase):
         self.assertNotIn("pull_request", workflow)
         self.assertIn("tags:", workflow)
         self.assertIn("gh release create", workflow)
-        self.assertIn("if: startsWith(github.ref, 'refs/tags/')", workflow)
+        self.assertIn("startsWith(github.ref, 'refs/tags/')", workflow)
+        self.assertIn("startsWith(github.ref, 'refs/heads/publish/v')", workflow)
+        self.assertIn("github.event_name == 'workflow_dispatch' && inputs.publish", workflow)
+        self.assertIn("github.event_name == 'push'", workflow)
+        self.assertIn("branches:\n      - 'publish/v*'\n    tags:", workflow)
+        self.assertIn('$expected = "publish/$expected"', workflow)
+        self.assertIn('$env:GITHUB_REF_NAME -cne $expected', workflow)
+        self.assertLess(workflow.index("Verify publishing ref and product version"), workflow.index("Install build dependencies"))
         self.assertIn("from product_info import APP_VERSION", workflow)
         self.assertIn("does not match product version", workflow)
         self.assertIn("pystray==0.19.5", workflow)

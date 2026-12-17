@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Aev199/numlock-calculator/releases/latest"><b>Скачать NumCalc 1.6.0-beta.2</b></a>
+  <a href="https://github.com/Aev199/numlock-calculator/releases/tag/v1.6.0-beta.3"><b>Скачать NumCalc 1.6.0-beta.3</b></a>
   ·
   <a href="CHANGELOG.md">Что нового</a>
   ·
@@ -18,7 +18,7 @@
 
 ---
 
-**NumCalc 1.6.0-beta.2** — идеологическое продолжение [NumLock Calculator](https://nlcalc.narod.ru/) Владимира Потапова. Это самостоятельный проект, а не официальная новая версия оригинала.
+**NumCalc 1.6.0-beta.3** — идеологическое продолжение [NumLock Calculator](https://nlcalc.narod.ru/) Владимира Потапова. Это самостоятельный проект, а не официальная новая версия оригинала.
 
 ## Как пользоваться
 
@@ -39,8 +39,11 @@ sqrt(3^2 + 4^2)           = 5
 | **↑ / ↓** | пролистать прошлые выражения |
 | **Tab** | список функций |
 | **Ctrl+C** | скопировать выражение с ответом |
-| **Alt+← / →** | переключить вкладки |
+| **Alt+← / →** | переключить вкладки (по умолчанию) |
+| **Alt+↑ / ↓** | компактный / полный режим (по умолчанию) |
 | **Esc** | закрыть подсказку, очистить строку или спрятать окно |
+
+В настройках горячих клавиш можно заменить Alt+стрелки на Ctrl+Shift+стрелки, Ctrl+Shift+WASD (физические клавиши, включая русскую раскладку) или отключить эти сочетания. Для совместимости с тайлинговыми оконными менеджерами рекомендуется Ctrl+Shift+WASD.
 
 ### История
 
@@ -90,7 +93,7 @@ NumCalc сам проверяет, вышла ли новая версия, и �
 
 ## Установка
 
-1. Скачайте `NumCalc-1.6.0-beta.2-windows-x64.zip` со [страницы выпуска](https://github.com/Aev199/numlock-calculator/releases/latest).
+1. Скачайте `NumCalc-1.6.0-beta.3-windows-x64.zip` со [страницы выпуска](https://github.com/Aev199/numlock-calculator/releases/tag/v1.6.0-beta.3).
 2. Распакуйте в любую папку и запустите `NumCalc.exe`.
 
 Устанавливать ничего не нужно. Работает на Windows 10 и 11 (нужен WebView2, в современных Windows он уже есть). Windows может предупредить о неизвестном издателе — это потому, что программа не подписана.
@@ -107,6 +110,6 @@ py -3 -m venv .venv
 .venv\Scripts\python app_keyboard.py
 ```
 
-Тесты — `python -m unittest discover -s tests`, сборка EXE — `build.bat`. Выпуск собирает workflow `release`: по тегу `vX.Y.Z` или ручным запуском с флажком «publish», который сам ставит тег по версии из `product_info.py`. Перед выпуском проходится [ручная проверка в Windows](docs/WINDOWS_ACCEPTANCE.md).
+Тесты — `python -m unittest discover -s tests`, сборка EXE — `build.bat`. Выпуск собирает workflow `release`: по тегу `vX.Y.Z`, явным push в ветку `publish/v<APP_VERSION>` или ручным запуском с флажком «publish», который сам ставит тег по версии из `product_info.py`. Ветка публикации должна точно совпадать с версией из `product_info.py`; обычные push в main и release-ветки релиз не публикуют. Перед выпуском проходится [ручная проверка в Windows](docs/WINDOWS_ACCEPTANCE.md).
 
 Код распространяется по лицензии [MIT](LICENSE), лицензии сторонних компонентов — в [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Репозиторий: https://github.com/Aev199/numlock-calculator

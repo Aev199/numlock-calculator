@@ -86,6 +86,7 @@
   }
 
   function onInputKeydown(event) {
+    const plainArrow = !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;
     if (isPaletteShortcut(event)) {
       event.preventDefault();
       event.stopPropagation();
@@ -107,7 +108,7 @@
       state.mode === 'calculator'
       && !dom.completion.classList.contains('hidden')
     ) {
-      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      if (plainArrow && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
         event.preventDefault();
         const delta = event.key === 'ArrowDown' ? 1 : -1;
         state.completion.index = (
@@ -141,13 +142,13 @@
       return;
     }
 
-    if (state.mode === 'calculator' && event.key === 'ArrowUp') {
+    if (state.mode === 'calculator' && plainArrow && event.key === 'ArrowUp') {
       event.preventDefault();
       navigateHistory(1);
       return;
     }
 
-    if (state.mode === 'calculator' && event.key === 'ArrowDown') {
+    if (state.mode === 'calculator' && plainArrow && event.key === 'ArrowDown') {
       event.preventDefault();
       navigateHistory(-1);
       return;

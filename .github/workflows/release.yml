@@ -14,6 +14,8 @@ on:
         default: false
         type: boolean
   push:
+    branches:
+      - 'publish/v*'
     tags:
       - 'v*'
 
@@ -33,17 +35,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - name: Install build dependencies
-        run: python -m pip install -r requirements-build.txt
-      - name: Verify tag and product version
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Verify publishing ref and product version
+        if: github.event_name == 'push'
         shell: pwsh
         run: |
           $version = python -c "from product_info import APP_VERSION; print(APP_VERSION)"
           $expected = "v$version"
-          if ($env:GITHUB_REF_NAME -ne $expected) {
-            throw "Tag $env:GITHUB_REF_NAME does not match product version $expected"
+          if ($env:GITHUB_REF_TYPE -eq 'branch') {
+            $expected = "publish/$expected"
+          } elseif ($env:GITHUB_REF_TYPE -ne 'tag') {
+            throw "Unexpected publishing ref type $env:GITHUB_REF_TYPE"
           }
+          if ($env:GITHUB_REF_NAME -cne $expected) {
+            throw "Ref $env:GITHUB_REF_NAME does not match product version $expected"
+          }
+      - name: Install build dependencies
+        run: python -m pip install -r requirements-build.txt
       - name: Run full test suite
         run: python -m unittest discover -s tests -v
       - name: Generate Windows version metadata
@@ -153,12 +160,12 @@ jobs:
           if-no-files-found: error
           retention-days: 1
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/') || inputs.publish
+        if: (github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/') || startsWith(github.ref, 'refs/heads/publish/v'))) || (github.event_name == 'workflow_dispatch' && inputs.publish)
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # A pushed tag is published as is; a manual run creates v<APP_VERSION>
+          # A pushed tag is published as is; a validated publish branch or manual run creates v<APP_VERSION>
           # on the built commit and refuses to overwrite an existing release.
           if ($env:GITHUB_REF_TYPE -eq 'tag') {
             $tag = $env:GITHUB_REF_NAME
