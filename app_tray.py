@@ -10,6 +10,7 @@ from typing import Any, Callable
 
 import app_native_dialogs
 from app_icon import create_icon_image
+from hotkey_config import navigation_help_text
 
 
 TRAY_TITLE = "NumCalc"
@@ -172,7 +173,9 @@ def install(app: Any) -> None:
         app_native_dialogs.show_message(title, text)
 
     def show_help(_icon: Any = None, _item: Any = None) -> None:
-        run_async(lambda: message_box("Справка NumCalc", HELP_TEXT))
+        settings = getattr(getattr(app, "_api", None), "_ui_settings", {})
+        text = navigation_help_text(HELP_TEXT, settings.get("navigation_profile"))
+        run_async(lambda: message_box("Справка NumCalc", text))
 
     def show_about(_icon: Any = None, _item: Any = None) -> None:
         def show() -> None:

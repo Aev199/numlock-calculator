@@ -260,23 +260,59 @@
     return displayExpression(value).replace(/\s*⋅\s*/g, ' ⋅ ');
   }
 
-  // Global shortcuts work from the editor, selects, history and popovers.
+  const NAVIGATION_LABELS = {
+    alt_arrows: ['Alt+← / →', 'Alt+↑', 'Alt+↓'],
+    ctrl_shift_arrows: ['Ctrl+Shift+← / →', 'Ctrl+Shift+↑', 'Ctrl+Shift+↓'],
+    ctrl_shift_wasd: ['Ctrl+Shift+A / D', 'Ctrl+Shift+W', 'Ctrl+Shift+S'],
+    off: ['Вкладки мышью', '', ''],
+  };
+
+  function navigationProfile() {
+    return Object.hasOwn(NAVIGATION_LABELS, state.ui.navigation_profile)
+      ? state.ui.navigation_profile : 'alt_arrows';
+  }
+
+  function navigationLabels() {
+    return NAVIGATION_LABELS[navigationProfile()];
+  }
+
+  function navigationDirection(event) {
+    if (event.defaultPrevented || event.isComposing || event.metaKey
+        || event.getModifierState?.('AltGraph')
+        || event.target?.closest?.('#globalHotkeyCapture')) return '';
+    const profile = navigationProfile();
+    if (profile === 'off') return '';
+    const arrows = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
+    if (profile === 'alt_arrows') {
+      if (!event.altKey || event.ctrlKey || event.shiftKey) return '';
+      return arrows[event.key] || '';
+    }
+    if (!event.ctrlKey || !event.shiftKey || event.altKey) return '';
+    // Match physical WASD, including on the Russian keyboard layout.
+    if (profile === 'ctrl_shift_wasd') {
+      return ({ KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down' })[event.code] || '';
+    }
+    return arrows[event.key] || '';
+  }
+
+  function compactNavigationHelp() {
+    const [, up, down] = navigationLabels();
+    return up ? up + ' включает, ' + down + ' выключает, Ctrl+H открывает историю.'
+      : 'Переключение в настройках; Ctrl+H открывает историю.';
+  }
+
+  // Window-local shortcuts work from the editor, history and popovers.
   // Capture prevents WebView navigation on Alt+Left/Right.
   document.addEventListener('keydown', event => {
     if (!dom.onboardingOverlay.classList.contains('hidden')) return;
-    if (
-      event.altKey
-      && !event.ctrlKey
-      && !event.metaKey
-      && !event.shiftKey
-      && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
-    ) {
+    const direction = navigationDirection(event);
+    if (direction === 'left' || direction === 'right') {
       event.preventDefault();
       event.stopImmediatePropagation();
       closeTransientUi();
       const modes = ['calculator', 'units', 'interpolation'];
       const currentIndex = Math.max(0, modes.indexOf(state.mode));
-      const delta = event.key === 'ArrowLeft' ? -1 : 1;
+      const delta = direction === 'left' ? -1 : 1;
       switchMode(modes[(currentIndex + delta + modes.length) % modes.length]);
       return;
     }

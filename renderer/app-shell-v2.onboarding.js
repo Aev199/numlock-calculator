@@ -1,21 +1,24 @@
 
-  const ONBOARDING_SHORTCUTS = [
-    ['NumLock', 'показать или скрыть NumCalc'],
-    ['Enter', 'вычислить и добавить в историю'],
-    ['↑ / ↓', 'перейти по истории выражений'],
-    ['Tab', 'открыть функции'],
-    ['Alt+← / →', 'переключить рабочий режим'],
-    ['Alt+↑ / ↓', 'компактный / полный интерфейс'],
-    ['Ctrl+H', 'история: Enter вставляет число'],
-    ['Ctrl+C', 'скопировать выражение и результат'],
-  ];
+  function onboardingShortcuts() {
+    const [modes, up, down] = navigationLabels();
+    return [
+      ['NumLock', 'показать или скрыть NumCalc'],
+      ['Enter', 'вычислить и добавить в историю'],
+      ['↑ / ↓', 'перейти по истории выражений'],
+      ['Tab', 'открыть функции'],
+      [modes, 'переключить рабочий режим'],
+      ...(up ? [[up + ' / ' + down, 'компактный / полный интерфейс']] : []),
+      ['Ctrl+H', 'история: Enter вставляет число'],
+      ['Ctrl+C', 'скопировать выражение и результат'],
+    ];
+  }
 
   function renderOnboardingSlide() {
     dom.onboardingKicker.textContent = '';
     dom.onboardingTitle.textContent = 'Горячие клавиши';
     dom.onboardingDescription.textContent = '';
     dom.onboardingItems.replaceChildren();
-    for (const [key, description] of ONBOARDING_SHORTCUTS) {
+    for (const [key, description] of onboardingShortcuts()) {
       const row = document.createElement('div');
       row.className = 'onboarding-item';
       const keyElement = document.createElement('kbd');

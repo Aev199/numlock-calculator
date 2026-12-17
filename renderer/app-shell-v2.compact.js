@@ -275,7 +275,7 @@
     `;
     const compactHelp = document.createElement('p');
     compactHelp.className = 'settings-compact-help';
-    compactHelp.textContent = 'Alt+↑ включает, Alt+↓ выключает, Ctrl+H открывает историю.';
+    compactHelp.textContent = compactNavigationHelp();
     section.append(compactLabel, compactHelp);
     content.prepend(section);
 
@@ -309,17 +309,12 @@
 
     if (!dom.onboardingOverlay.classList.contains('hidden')) return;
 
-    if (
-      event.altKey
-      && !event.ctrlKey
-      && !event.metaKey
-      && !event.shiftKey
-      && (event.key === 'ArrowUp' || event.key === 'ArrowDown')
-    ) {
+    const direction = navigationDirection(event);
+    if (direction === 'up' || direction === 'down') {
       event.preventDefault();
       event.stopImmediatePropagation();
       closeTransientUi();
-      const enableCompact = event.key === 'ArrowUp';
+      const enableCompact = direction === 'up';
       if (compactModeEnabled() !== enableCompact) {
         void persistCompactMode(enableCompact)
           .catch(() => showToast('Не удалось переключить режим'));

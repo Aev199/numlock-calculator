@@ -8,6 +8,32 @@ from dataclasses import dataclass
 
 
 DEFAULT_HOTKEY = "num lock"
+DEFAULT_NAVIGATION_PROFILE = "alt_arrows"
+NAVIGATION_PROFILES = {
+    "alt_arrows": ("alt+left", "alt+right", "alt+up", "alt+down"),
+    "ctrl_shift_arrows": ("ctrl+shift+left", "ctrl+shift+right", "ctrl+shift+up", "ctrl+shift+down"),
+    "ctrl_shift_wasd": ("ctrl+shift+a", "ctrl+shift+d", "ctrl+shift+w", "ctrl+shift+s"),
+    "off": (),
+}
+
+
+def normalize_navigation_profile(value: object) -> str:
+    return value if isinstance(value, str) and value in NAVIGATION_PROFILES else DEFAULT_NAVIGATION_PROFILE
+
+
+def navigation_hotkey_conflict(profile: object, hotkey: str) -> bool:
+    return hotkey in NAVIGATION_PROFILES[normalize_navigation_profile(profile)]
+
+
+def navigation_help_text(text: str, profile: object) -> str:
+    keys = NAVIGATION_PROFILES[normalize_navigation_profile(profile)]
+    if not keys:
+        return (text.replace("Alt+← / Alt+→ — режимы", "Вкладки — мышью")
+                .replace("Alt+↑ — компактный режим", "Компактный режим — в настройках")
+                .replace("Alt+↓ — полный режим", "Полный режим — в настройках")
+                .replace("Alt+← / Alt+→ — циклически переключать", "Мышью переключать"))
+    left, right, up, down = (validate_hotkey(key).display.replace(" + ", "+") for key in keys)
+    return text.replace("Alt+← / Alt+→", f"{left} / {right}").replace("Alt+↑", up).replace("Alt+↓", down)
 
 _MODIFIER_ORDER = ("ctrl", "alt", "shift", "windows")
 _MODIFIER_ALIASES = {

@@ -87,6 +87,7 @@
       select_result_on_enter: true,
       focus_calculator_on_restore: true,
       onboarding_seen: false,
+      navigation_profile: 'alt_arrows',
     },
     variables: {},
     memories: Array(10).fill('0'),
