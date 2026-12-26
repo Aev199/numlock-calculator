@@ -34,7 +34,7 @@
   text-shadow: none;
 }
 
-.bracket-color-overlay .depth-0 { color: #63a8ff; }
+.bracket-color-overlay .depth-0 { color: var(--accent); }
 .bracket-color-overlay .depth-1 { color: #b68cff; }
 .bracket-color-overlay .depth-2 { color: #ff9f68; }
 .bracket-color-overlay .depth-3 { color: #55cfa5; }

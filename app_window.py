@@ -17,8 +17,8 @@ DEFAULT_WINDOW_HEIGHT = 432
 FULL_MIN_SIZE = (360, 380)
 # Startup fallback only. The renderer measures topbar + editor after layout and
 # sends the exact compact height through set_compact_window().
-COMPACT_WINDOW_HEIGHT = 188
-COMPACT_MIN_SIZE = (360, 160)
+COMPACT_WINDOW_HEIGHT = 112
+COMPACT_MIN_SIZE = (360, 104)
 COMPACT_MAX_CONTENT_HEIGHT = 360
 
 

@@ -1,7 +1,7 @@
   // Accent colour: a row of swatches in Settings, saved with the UI settings.
   // The colours match app-shell-accent.css; blue is the original accent.
   const ACCENTS = [
-    { id: 'blue', label: 'Синий', light: '#526dff', dark: '#788cff' },
+    { id: 'blue', label: 'Синий', light: '#30658b', dark: '#88b3cf' },
     { id: 'violet', label: 'Фиолетовый', light: '#7c4dff', dark: '#a48bff' },
     { id: 'green', label: 'Зелёный', light: '#1a7f45', dark: '#4cc38a' },
     { id: 'teal', label: 'Бирюзовый', light: '#0b7f92', dark: '#3bc9db' },

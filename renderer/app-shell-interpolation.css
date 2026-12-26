@@ -41,7 +41,7 @@ body[data-app-mode="interpolation"] .workspace {
   display: grid;
   gap: 3px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -56,6 +56,7 @@ body[data-app-mode="interpolation"] .workspace {
   background: var(--panel-raised);
   color: var(--text);
   font: inherit;
+  font-weight: 400;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   transition: border-color 80ms ease;
@@ -75,33 +76,37 @@ body[data-app-mode="interpolation"] .workspace {
 .interpolation-actions {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
+  padding: 5px 0;
   flex-wrap: wrap;
   gap: 5px;
 }
 
+.interpolation-actions .row-button {
+  min-height: 30px;
+  font-size: 11px;
+}
+
 .interpolation-actions .row-button.primary {
-  border-color: var(--accent);
-  color: var(--text);
-  background: var(--soft);
+  border-color: transparent;
+  color: var(--accent-contrast);
+  background: var(--accent);
 }
 
 .interpolation-actions .row-button.primary:hover {
-  background: var(--soft-strong);
+  background: var(--accent-hover);
 }
 
 .interpolation-result {
   display: grid;
   gap: 3px;
   padding: 8px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: var(--soft);
+  border-top: 1px solid var(--border);
 }
 
 .interpolation-result-label {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -116,12 +121,12 @@ body[data-app-mode="interpolation"] .workspace {
 
 .interpolation-result-formula {
   color: var(--subtle);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .interpolation-result-error {
   color: var(--danger);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.35;
 }
 
@@ -132,7 +137,7 @@ body[data-app-mode="interpolation"] .workspace {
 
   .interpolation-content {
     gap: 6px;
-    padding: 7px;
+    padding: 8px 12px;
   }
 
   .interpolation-form {
@@ -140,18 +145,18 @@ body[data-app-mode="interpolation"] .workspace {
   }
 
   .interpolation-field input {
-    height: 27px;
+    height: 31px;
     padding: 0 6px;
     border-radius: 3px;
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .interpolation-result {
-    padding: 7px;
+    padding: 10px 0;
   }
 
   .interpolation-result strong {
-    font-size: 15px;
+    font-size: 23px;
   }
 }
 

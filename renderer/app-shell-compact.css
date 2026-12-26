@@ -1,9 +1,6 @@
 /* Calculator-only compact mode. History is still recorded, only hidden. */
 
-/* Keep the product name intact in the crowded compact topbar. The base shell
-   allows the brand flex item to shrink and clips overflowing text; that can
-   shave the final glyph on some Segoe UI/DPI combinations even when there is
-   still enough room for the actions. */
+/* Keep the complete title visible at fractional DPI in both layouts. */
 .brand-block,
 .brand-copy {
   flex-shrink: 0;
@@ -33,10 +30,6 @@ body[data-compact-mode="true"] .workspace {
 
 body[data-compact-mode="true"] .editor-card {
   border-bottom: 0;
-}
-
-body[data-compact-mode="true"] .result-block {
-  padding-bottom: 3px;
 }
 
 body[data-compact-mode="true"] .settings-compact-help {
@@ -172,4 +165,102 @@ body[data-compact-mode="true"] .onboarding-card {
   place-items: center;
   color: var(--muted);
   font-size: 11px;
+}
+
+/* The calculator shares a single toolbar across both window sizes. */
+.topbar .compact-action,
+body:not([data-app-mode="calculator"]) .topbar .calculator-only,
+body[data-app-mode="calculator"] :is(.editor-toolbar, #themeButton, #settingsButton, #helpButton),
+body[data-compact-mode="true"] :is(#compactEnter, .full-tool) {
+  display: none;
+}
+
+body[data-compact-mode="true"] .brand-block {
+  flex: 1;
+  height: 26px;
+}
+
+body[data-app-mode="calculator"] .mode-pill {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+body[data-compact-mode="true"] .compact-action {
+  display: grid;
+  place-items: center;
+}
+
+body[data-compact-mode="true"] .topbar {
+  min-height: 32px;
+  padding: 3px 6px 3px 12px;
+  border: 0;
+}
+
+body[data-compact-mode="true"] .editor-card {
+  padding: 0 8px 4px;
+}
+
+.compact-command {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+  padding: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.compact-command:is(:hover, :focus-visible) {
+  background: var(--soft-strong);
+}
+
+body[data-compact-mode="true"] .completion-popover {
+  top: 37px;
+}
+
+.calculation-options {
+  display: grid;
+  grid-template-columns: 1fr repeat(4, 44px);
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.calculation-options:first-child {
+  grid-template-columns: 1fr repeat(3, 44px);
+}
+
+.calculation-options button {
+  background: var(--soft);
+  color: var(--text);
+  border: 0;
+  border-radius: 4px;
+  height: 27px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.calculation-options button:hover {
+  background: var(--soft-strong);
+}
+
+.calculation-options button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.calculation-options + .compact-command {
+  border-top: 1px solid var(--border);
+  margin-top: 6px;
+}
+
+/* Leave room for long version labels. Both tools remain in the menu. */
+body[data-app-mode="calculator"] .topbar-actions:has(.update-badge:not(.hidden)) .full-tool {
+  display: none;
 }

@@ -130,8 +130,11 @@
   const renderResultWithoutDigitGrouping = renderResult;
   renderResult = function renderResultWithDigitGrouping(evaluation) {
     renderResultWithoutDigitGrouping(evaluation);
-    if (dom.resultValue.classList.contains('muted')) return;
-    dom.resultValue.textContent = groupExpressionDigits(dom.resultValue.textContent);
+    const value = dom.resultValue;
+    const valid = !value.classList.contains('muted');
+    if (valid) value.textContent = groupExpressionDigits(value.textContent);
+    value.classList.toggle('long-number', valid && value.textContent.length > 18);
+    value.title = valid ? value.textContent : '';
   };
 
   const updateHistoryNodeWithoutDigitGrouping = updateHistoryNode;

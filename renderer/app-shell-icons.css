@@ -15,6 +15,13 @@
   stroke: none;
 }
 
+.topbar .icon-button .ui-glyph,
+.swap-units-button .ui-glyph {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.25;
+}
+
 .icon-button .ui-glyph,
 .swap-units-button .ui-glyph,
 .tool-button .ui-glyph {
@@ -46,10 +53,6 @@
 
 .brand-logo path {
   fill: #f8faff;
-}
-
-.brand-mark:has(.brand-logo) {
-  background: transparent;
 }
 
 #aboutTitle {

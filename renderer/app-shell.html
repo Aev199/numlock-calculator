@@ -13,7 +13,6 @@
   <div class="app-shell">
     <header class="topbar">
       <div class="brand-block" title="Перетащить окно">
-        <span class="brand-mark">N</span>
         <div class="brand-copy">
           <div class="brand-title">NumCalc</div>
         </div>
@@ -24,6 +23,13 @@
         <button class="icon-button" id="themeButton" type="button" title="Сменить тему" aria-label="Сменить тему">◐</button>
         <button class="icon-button" id="settingsButton" type="button" title="Настройки" aria-label="Настройки">⚙</button>
         <button class="icon-button" id="helpButton" type="button" title="Горячие клавиши" aria-label="Горячие клавиши">?</button>
+        <button class="icon-button calculator-only" id="paletteButton" type="button" title="Функции (Tab)" aria-label="Функции">ƒx</button>
+        <button class="icon-button calculator-only full-tool" id="memoryButton" type="button" title="Память" aria-label="Память">M</button>
+        <button class="icon-button calculator-only full-tool" id="variablesButton" type="button" title="Переменные и функции" aria-label="Переменные и функции">x</button>
+        <button class="icon-button compact-action" id="compactHistory" type="button" title="История (Ctrl+H)" aria-label="История (Ctrl+H)"></button>
+        <button class="icon-button calculator-only" id="compactTools" type="button" title="Инструменты и настройки" aria-label="Инструменты и настройки"></button>
+        <button class="icon-button calculator-only" id="compactEnter" type="button" title="Компактный режим" aria-label="Компактный режим"></button>
+        <button class="icon-button compact-action" id="compactExpand" type="button" title="Полный режим" aria-label="Полный режим"></button>
         <button class="icon-button" id="hideButton" type="button" title="Скрыть окно" aria-label="Скрыть окно">—</button>
         <button class="hidden" id="quitButton" type="button" aria-hidden="true" tabindex="-1">×</button>
       </div>
@@ -41,9 +47,6 @@
         <div class="editor-toolbar">
           <span class="editor-label" id="editorLabel">Выражение</span>
           <div class="editor-tools calculator-only" id="editorTools">
-            <button class="tool-button" id="paletteButton" type="button" title="Функции (Tab)" aria-label="Функции">ƒx</button>
-            <button class="tool-button" id="memoryButton" type="button" title="Память" aria-label="Память">M</button>
-            <button class="tool-button" id="variablesButton" type="button" title="Переменные и функции" aria-label="Переменные и функции">x</button>
             <button class="tool-button" id="formulasButton" type="button" title="Формулы и профили" aria-label="Формулы">Σ</button>
           </div>
         </div>

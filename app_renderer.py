@@ -10,6 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from app_window import COMPACT_MIN_SIZE, COMPACT_WINDOW_HEIGHT as COMPACT_STARTUP_HEIGHT
 from product_info import APP_NAME, APP_VERSION
 
 
@@ -71,8 +72,6 @@ PRODUCT_VERSION_PLACEHOLDER = "__NUMCALC_PRODUCT_VERSION__"
 DEFAULT_WIDTH = 384
 DEFAULT_HEIGHT = 432
 MIN_SIZE = (360, 380)
-COMPACT_STARTUP_HEIGHT = 188
-COMPACT_MIN_SIZE = (360, 160)
 
 
 def _inject_product_identity(source: str) -> str:

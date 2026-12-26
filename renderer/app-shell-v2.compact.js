@@ -11,6 +11,7 @@
   function compactOverlayOpen() {
     return (
       !dom.drawerOverlay.classList.contains('hidden')
+      || !updateOverlay.classList.contains('hidden')
       || !dom.paletteOverlay.classList.contains('hidden')
       || !dom.onboardingOverlay.classList.contains('hidden')
     );
@@ -19,13 +20,15 @@
   function compactVisibleContentHeight() {
     const topbar = document.querySelector('.topbar');
     const editor = document.querySelector('.editor-card');
-    if (!topbar || !editor) return 188;
+    if (!topbar || !editor) return 112;
     const height = Math.ceil(
       topbar.getBoundingClientRect().height
       + editor.getBoundingClientRect().height
       + 2,
     );
-    return Math.max(160, height);
+    const suggestions = dom.completion.classList.contains('hidden')
+      ? 0 : Math.ceil(dom.completion.getBoundingClientRect().bottom) + 6;
+    return Math.max(104, height, suggestions);
   }
 
   function scheduleCompactWindowFit() {
@@ -243,6 +246,70 @@
     window.setTimeout(() => search.focus(), 0);
   }
 
+  byId('compactHistory').addEventListener('click', () => {
+    hideCompletion();
+    openCompactHistory();
+  });
+  for (const id of ['compactEnter', 'compactExpand']) {
+    byId(id).addEventListener('click', () => {
+      closeTransientUi();
+      void persistCompactMode(id === 'compactEnter')
+        .catch(() => showToast('Не удалось переключить режим'));
+    });
+  }
+
+  byId('compactTools').addEventListener('click', () => {
+    hideCompletion();
+    if (compactModeEnabled()) expandCompactForOverlay();
+    dom.drawerOverlay.dataset.drawerKind = 'compact-tools';
+    dom.drawerOverlay.classList.remove('hidden');
+    dom.drawerOverlay.setAttribute('aria-hidden', 'false');
+    dom.drawerTitle.textContent = 'Инструменты';
+    dom.drawerSubtitle.textContent = '';
+    dom.drawerContent.replaceChildren();
+    for (const [label, key, options] of [
+      ['Углы', 'angle_mode', angleModes],
+      ['Система счисления', 'number_base', numberBases],
+    ]) {
+      const group = document.createElement('div');
+      group.className = 'calculation-options';
+      group.setAttribute('role', 'group');
+      group.setAttribute('aria-label', label);
+      group.append(label);
+      for (const value of options) {
+        const option = document.createElement('button');
+        option.type = 'button';
+        option.textContent = value;
+        option.setAttribute('aria-pressed', String(state.settings[key] === value));
+        option.addEventListener('click', async () => {
+          if (state.settings[key] === value || group.ariaBusy === 'true') return;
+          group.ariaBusy = 'true';
+          await changeCalculatorSetting(key, value);
+          for (const item of group.children) {
+            item.setAttribute('aria-pressed', String(item.textContent === state.settings[key]));
+          }
+          group.ariaBusy = 'false';
+        });
+        group.appendChild(option);
+      }
+      dom.drawerContent.appendChild(group);
+    }
+    for (const source of [
+      dom.memoryButton, dom.variablesButton, dom.settingsButton, dom.themeButton, dom.helpButton,
+    ]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'compact-command';
+      button.append(source.querySelector('svg').cloneNode(true), source.title);
+      button.addEventListener('click', () => {
+        closeDrawer(source === dom.themeButton);
+        source.click();
+      });
+      dom.drawerContent.appendChild(button);
+    }
+    dom.drawerContent.querySelector('[aria-pressed="true"]').focus();
+  });
+
   function openCompactHistory() {
     closePalette(false);
     expandCompactForOverlay();
@@ -358,4 +425,5 @@
     const editor = document.querySelector('.editor-card');
     if (topbar) compactContentObserver.observe(topbar);
     if (editor) compactContentObserver.observe(editor);
+    compactContentObserver.observe(dom.completion);
   }

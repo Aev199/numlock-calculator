@@ -20,11 +20,18 @@ class VisualHardeningTests(unittest.TestCase):
         self.assertNotIn("mode-panel-enter-forward", core)
         self.assertNotIn("view-transition-name: mode-workspace", core)
         self.assertIn("background: var(--accent);", core)
-        self.assertIn("border-radius: 5px;", core)
+        self.assertNotIn(".brand-mark {", core)
         self.assertIn("border-bottom: 1px solid var(--border);", core)
         self.assertNotIn("border-radius: 11px", product)
         self.assertLess(len(utility.splitlines()), 80)
         self.assertIn("cross-feature rules", utility.lower())
+
+    def test_both_layouts_keep_the_title_without_a_header_logo(self):
+        template = (RENDERER / "app-shell.html").read_text(encoding="utf-8")
+        header = template.split("</header>", 1)[0]
+        self.assertIn('class="brand-title">NumCalc</div>', header)
+        self.assertNotIn('class="brand-mark"', header)
+        self.assertNotIn('class="brand-logo"', header)
 
     def test_brand_title_keeps_intrinsic_trailing_glyph_buffer(self):
         utility = (RENDERER / "app-shell-utility.css").read_text(encoding="utf-8")

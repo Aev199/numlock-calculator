@@ -66,23 +66,17 @@
   }
 
   .topbar {
-    min-height: 40px;
+    min-height: 36px;
     gap: 6px;
-    padding: 4px 6px;
+    padding: 4px 6px 4px 12px;
   }
 
   .brand-block {
     gap: 6px;
   }
 
-  .brand-mark {
-    width: 25px;
-    height: 25px;
-    border-radius: 5px;
-    font-size: 12px;
-  }
-
   .brand-title {
+    color: var(--muted);
     font-size: 12px;
   }
 
@@ -102,8 +96,8 @@
 
   .icon-button,
   .icon-button.small {
-    width: 25px;
-    height: 25px;
+    width: 27px;
+    height: 26px;
     border-radius: 4px;
   }
 
@@ -118,8 +112,8 @@
   }
 
   .mode-switch-button {
-    height: 29px;
-    font-size: 10px;
+    height: 31px;
+    font-size: 12px;
   }
 
   .workspace {
@@ -179,8 +173,10 @@
     font-size: 15px;
   }
 
-  .result-value {
-    font-size: 20px;
+  .result-value:not(.muted) {
+    font-size: 23px;
+    line-height: 1.25;
+    font-weight: 600;
   }
 
   .result-unit-badge {
@@ -201,7 +197,8 @@
   .section-header {
     min-height: 34px;
     gap: 6px;
-    padding: 4px 6px;
+    padding: 4px 6px 4px 12px;
+    border-bottom: 0;
   }
 
   .section-heading {
@@ -217,6 +214,8 @@
   }
 
   .search-field {
+    background: var(--soft);
+    border-color: transparent;
     width: min(145px, 41vw);
     height: 25px;
     padding: 0 6px;
@@ -224,27 +223,23 @@
   }
 
   .search-field input {
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .history-entry {
     gap: 6px;
-    padding: 5px 6px;
+    padding: 0 12px;
+    min-height: 34px;
   }
 
   .history-entry::after {
-    left: 6px;
-    right: 6px;
+    left: 12px;
+    right: 12px;
   }
 
   .history-expression,
   .history-result {
-    font-size: 11px;
-  }
-
-  .history-meta {
-    margin-top: 1px;
-    font-size: 8px;
+    font-size: 12px;
   }
 
   .history-action {
@@ -300,19 +295,20 @@
   }
 
   .converter-select {
-    height: 27px;
-    padding: 0 24px 0 7px;
+    height: 31px;
+    padding: 0 6px;
     border-radius: 3px;
-    font-size: 10px;
+    font-size: 12px;
+    font-weight: 400;
   }
 
   .category-select {
-    width: min(168px, 48vw);
+    width: min(232px, 61vw);
   }
 
   .unit-converter-content {
     gap: 7px;
-    padding: 8px;
+    padding: 12px;
     overflow-y: auto;
   }
 
@@ -326,13 +322,73 @@
   }
 
   .unit-picker-card > span {
-    font-size: 9px;
+    font-size: 11px;
+    font-weight: 400;
   }
 
   .swap-units-button {
     width: 28px;
-    height: 27px;
+    height: 31px;
     border-radius: 3px;
     font-size: 14px;
   }
+}
+
+body:is([data-app-mode="calculator"], [data-app-mode="units"]) .expression-field-shell {
+  border-color: transparent;
+  border-radius: 0;
+  background: var(--panel);
+}
+
+body:is([data-app-mode="calculator"], [data-app-mode="units"]) .expression-field-shell:focus-within {
+  border-left-color: var(--accent);
+}
+
+body:is([data-app-mode="calculator"], [data-app-mode="units"]) .expression-field-shell::before,
+body:is([data-app-mode="calculator"], [data-app-mode="units"]) .expression-field-shell::after {
+  --panel-raised: var(--panel);
+}
+
+body:is([data-app-mode="calculator"], [data-app-mode="units"]) .expression-input {
+  height: 34px;
+  padding: 6px 4px;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+body:is([data-app-mode="calculator"], [data-app-mode="units"]) .result-block {
+  border: 0;
+  min-height: 36px;
+  padding: 1px 5px 4px;
+  gap: 7px;
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-app-mode="calculator"] .completion-popover {
+  top: 43px;
+  left: 8px;
+  right: 8px;
+}
+
+body[data-app-mode="units"] .expression-input {
+  padding-right: 96px;
+}
+
+body[data-app-mode="units"] .editor-toolbar {
+  padding-left: 5px;
+}
+
+body[data-app-mode="units"] :is(.editor-label, .field-unit-badge, .result-unit-badge) {
+  font-size: 11px;
+}
+
+body[data-app-mode="units"] .unit-converter-header {
+  padding: 12px 12px 0;
+}
+
+/* Preserve room for significant digits, including grouped decimal values. */
+.result-value.long-number:not(.muted) {
+  font-size: 17px;
+  font-weight: 500;
 }

@@ -20,6 +20,15 @@
   color: var(--accent);
 }
 
+/* Keep the window title and drag area when both mode indicators are active. */
+.topbar-actions:has(.mode-pill:not(.hidden)) .update-badge span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 .update-badge:hover {
   background: var(--soft-strong);
 }

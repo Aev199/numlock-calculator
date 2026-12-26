@@ -136,24 +136,19 @@
       }
     });
 
-    dom.angleMode.addEventListener('click', async () => {
-      if (state.mode !== 'calculator') return;
-      const modes = ['DEG', 'RAD', 'GRAD'];
-      const next = modes[
-        (modes.indexOf(state.settings.angle_mode) + 1) % modes.length
-      ];
-      applySettings(await state.api.set_settings({ angle_mode: next }));
-      scheduleCalculatorPreview(0);
-    });
-    dom.numberBase.addEventListener('click', async () => {
-      if (state.mode !== 'calculator') return;
-      const bases = ['DEC', 'HEX', 'OCT', 'BIN'];
-      const next = bases[
-        (bases.indexOf(state.settings.number_base) + 1) % bases.length
-      ];
-      applySettings(await state.api.set_settings({ number_base: next }));
-      scheduleCalculatorPreview(0);
-    });
+    for (const [button, key, options] of [
+      [dom.angleMode, 'angle_mode', angleModes],
+      [dom.numberBase, 'number_base', numberBases],
+    ]) {
+      button.addEventListener('click', async () => {
+        if (state.mode !== 'calculator') return;
+        const next = options[(options.indexOf(state.settings[key]) + 1) % options.length];
+        await changeCalculatorSetting(key, next);
+        if (button.classList.contains('hidden') && document.activeElement === document.body) {
+          restoreEditorFocus(false);
+        }
+      });
+    }
     dom.themeButton.addEventListener('click', () => {
       setTheme(state.ui.theme === 'dark' ? 'light' : 'dark');
     });

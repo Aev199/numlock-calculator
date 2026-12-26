@@ -13,6 +13,8 @@ import logging
 import os
 from typing import Any
 
+from app_window import COMPACT_MIN_SIZE
+
 
 logger = logging.getLogger("numcalc.vertical_resize")
 
@@ -345,11 +347,11 @@ def install(app: Any) -> None:
         kwargs["width"] = FULL_WINDOW_WIDTH
 
         if compact:
-            current_min = kwargs.get("min_size", (FULL_WINDOW_WIDTH, 160))
+            current_min = kwargs.get("min_size", COMPACT_MIN_SIZE)
             try:
                 min_height = max(1, int(current_min[1]))
             except (TypeError, ValueError, IndexError):
-                min_height = 160
+                min_height = COMPACT_MIN_SIZE[1]
             kwargs["min_size"] = (FULL_WINDOW_WIDTH, min_height)
         else:
             kwargs["min_size"] = (FULL_WINDOW_WIDTH, FULL_WINDOW_MIN_HEIGHT)

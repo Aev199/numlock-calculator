@@ -77,6 +77,7 @@
     updateDialogOpen = false;
     updateOverlay.classList.add('hidden');
     updateOverlay.setAttribute('aria-hidden', 'true');
+    if (compactModeEnabled()) scheduleCompactWindowFit();
     if (['blocked', 'failed'].includes(updateState?.phase)) void callUpdates('update_dismiss');
     restoreEditorFocus();
   }
@@ -172,8 +173,13 @@
     }
 
     const visible = updateDialogOpen;
+    const wasVisible = !updateOverlay.classList.contains('hidden');
     updateOverlay.classList.toggle('hidden', !visible);
     updateOverlay.setAttribute('aria-hidden', String(!visible));
+    if (visible !== wasVisible && compactModeEnabled()) {
+      if (visible) expandCompactForOverlay();
+      else scheduleCompactWindowFit();
+    }
     if (visible && !updateOverlay.contains(document.activeElement)) {
       requestAnimationFrame(() => (
         updateActions.querySelector('.primary') || updateActions.querySelector('.update-button')

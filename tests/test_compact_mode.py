@@ -138,11 +138,25 @@ class CompactModeTests(unittest.TestCase):
 
             too_small = api.set_compact_window(True, 20)
             self.assertEqual(too_small['height'], app_window.COMPACT_MIN_SIZE[1])
+            for height in (110, 340, 110):
+                result = api.set_compact_window(True, height)
+                self.assertEqual(result['height'], height)
+                self.assertEqual(window.height, height)
             too_large = api.set_compact_window(True, 9999)
             self.assertEqual(too_large['height'], app_window.COMPACT_MAX_CONTENT_HEIGHT)
         finally:
             app._window = saved_window
             app._quitting = saved_quitting
+
+    def test_calculator_toolbar_is_shared_between_layouts(self):
+        html = app_renderer.render_document(Path(app.RENDERER_DIR))
+        header = html.split('</header>', 1)[0]
+        for control in ('paletteButton', 'memoryButton', 'variablesButton',
+                        'compactTools', 'compactHistory', 'compactEnter', 'compactExpand'):
+            self.assertIn(f'id="{control}"', header)
+            self.assertEqual(html.count(f'id="{control}"'), 1)
+        self.assertIn("state.settings.angle_mode === 'DEG'", html)
+        self.assertIn("state.settings.number_base === 'DEC'", html)
 
     def test_renderer_contains_fitted_compact_layout_history_and_shortcuts(self):
         html = app_renderer.render_document(Path(app.RENDERER_DIR))

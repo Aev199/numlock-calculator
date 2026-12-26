@@ -201,10 +201,24 @@
     }
   }
 
+  const angleModes = ['DEG', 'RAD', 'GRAD'];
+  const numberBases = ['DEC', 'HEX', 'OCT', 'BIN'];
+
+  async function changeCalculatorSetting(key, value) {
+    try {
+      applySettings(await state.api.set_settings({ [key]: value }));
+      scheduleCalculatorPreview(0);
+    } catch (_) {
+      showToast('Не удалось изменить режим');
+    }
+  }
+
   function applySettings(next) {
     state.settings = { ...state.settings, ...(next || {}) };
     dom.angleMode.textContent = state.settings.angle_mode;
     dom.numberBase.textContent = state.settings.number_base;
+    dom.angleMode.classList.toggle('hidden', state.settings.angle_mode === 'DEG');
+    dom.numberBase.classList.toggle('hidden', state.settings.number_base === 'DEC');
   }
 
   function rememberSelection() {

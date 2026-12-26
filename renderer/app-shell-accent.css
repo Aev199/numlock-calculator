@@ -4,12 +4,12 @@
    original NumCalc accent and the default. */
 :root {
   --accent-contrast: #fff;
-  --accent-rgb: 82, 109, 255;
+  --accent-rgb: 48, 101, 139;
 }
 
 [data-theme="dark"] {
   --accent-contrast: #111;
-  --accent-rgb: 120, 140, 255;
+  --accent-rgb: 136, 179, 207;
 }
 
 body[data-accent="violet"] {
@@ -113,19 +113,17 @@ input[type="radio"] {
 }
 
 .accent-option {
-  width: 24px;
+  width: 26px;
   height: 24px;
-  padding: 0;
+  padding: 3px;
   border: 2px solid transparent;
-  border-radius: 50%;
-  background: var(--swatch);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12);
+  border-radius: 4px;
+  background: var(--swatch) content-box;
   cursor: pointer;
 }
 
 .accent-option[aria-checked="true"] {
-  border-color: var(--text);
-  box-shadow: inset 0 0 0 2px var(--panel-raised);
+  border-color: var(--muted);
 }
 
 .accent-option:focus-visible {
