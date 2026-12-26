@@ -1180,3 +1180,37 @@ body[data-motion="off"] *::after {
   animation-iteration-count: 1 !important;
   transition-duration: .01ms !important;
 }
+
+.history-menu {
+  position: fixed;
+  z-index: 220;
+  display: grid;
+  padding: 4px;
+  max-height: calc(100vh - 12px);
+  overflow-y: auto;
+  background: var(--panel-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  box-shadow: var(--shadow);
+}
+
+.history-menu button, .compact-pin {
+  padding: 7px 10px;
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.history-menu button:hover, .history-menu button:focus-visible, .compact-pin:hover {
+  background: var(--soft-strong);
+}
+
+.history-menu button:last-child { color: var(--danger); }
+[data-history-action="pin"][aria-pressed="true"], .compact-pin[aria-pressed="true"] {
+  color: var(--accent);
+}
+.compact-pin { padding: 5px; opacity: 0; }
+.compact-pin[aria-pressed="true"], .compact-history-row:hover .compact-pin,
+.compact-history-row:focus-within .compact-pin { opacity: 1; }

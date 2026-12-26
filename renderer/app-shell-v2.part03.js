@@ -98,20 +98,10 @@
         return;
       }
 
-      if (localId && response.history_entry) {
+      if (response.history_entry) {
         confirmHistoryEntry(localId, response.history_entry, historyEpoch);
       } else if (localId) {
-        // The backend found nothing new to record.
         rollbackHistoryEntry(localId, historyEpoch);
-      } else if (
-        response.history_entry
-        && historyEpoch === state.calculator.historyEpoch
-        && !state.calculator.history.some(
-          entry => entry.id === response.history_entry.id,
-        )
-      ) {
-        state.calculator.history.unshift(response.history_entry);
-        reconcileHistory({ animateId: response.history_entry.id });
       }
 
       const result = normalize(response.result) || expression;
@@ -154,6 +144,7 @@
       rollbackOptimisticState();
       showToast('Ошибка связи с приложением');
     } finally {
+      saveDraftSoon();
       state.calculator.pendingCommits = Math.max(
         0,
         state.calculator.pendingCommits - 1,

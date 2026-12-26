@@ -53,6 +53,7 @@
   }
 
   function scheduleCalculatorPreview(delay = PREVIEW_DELAY) {
+    saveDraftSoon();
     window.clearTimeout(state.calculator.previewTimer);
     const sequence = ++state.calculator.previewSequence;
     const expression = state.calculator.expression;
@@ -160,17 +161,16 @@
     return unit?.short || symbol;
   }
 
+  function unitSnapshot() {
+    const { category, from_unit, to_unit, expression, imported_revision, pairs } = state.units;
+    return { category, from_unit, to_unit, expression, imported_revision,
+      pairs: { ...pairs, [category]: [from_unit, to_unit] } };
+  }
+
   function persistUnitsSoon() {
     window.clearTimeout(state.units.saveTimer);
     state.units.saveTimer = window.setTimeout(() => {
-      if (!state.api) return;
-      state.api.save_unit_converter_state({
-        category: state.units.category,
-        from_unit: state.units.from_unit,
-        to_unit: state.units.to_unit,
-        expression: state.units.expression,
-        imported_revision: state.units.imported_revision,
-      }).catch(() => {});
+      state.api.save_unit_converter_state(unitSnapshot()).catch(() => {});
     }, SAVE_DELAY);
   }
 

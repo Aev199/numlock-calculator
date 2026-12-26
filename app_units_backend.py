@@ -16,7 +16,7 @@ from flexible_units import (
     unit_display,
     unit_payload,
 )
-from history_rules import history_worthy
+from history_rules import history_worthy, record
 from unit_conversion import (
     evaluate_simple,
     filter_suggestions,
@@ -54,16 +54,14 @@ def install(app: Any) -> None:
         with self._lock:
             evaluation = self._session.evaluate(expression, commit=True)
             response = evaluation.as_dict()
-            if evaluation.ok and history_worthy(expression, self._history):
+            if evaluation.ok and history_worthy(expression):
                 self._sequence += 1
                 entry = app.make_history_entry(
                     evaluation,
                     self._session.settings,
                     self._sequence,
                 ).as_dict()
-                self._history.insert(0, entry)
-                self._history = self._history[: app.MAX_HISTORY]
-                response["history_entry"] = entry
+                response["history_entry"] = record(self._history, entry, app.MAX_HISTORY)
 
                 plain = plain_result(response)
                 if plain:
@@ -76,7 +74,7 @@ def install(app: Any) -> None:
                 self._storage.update(
                     {
                         "engine_state": self._session.export_state(),
-                        "history": self._history[: app.MAX_HISTORY],
+                        "history": list(self._history),
                         "calculator_handoff": self._calculator_handoff,
                     }
                 )
@@ -179,6 +177,7 @@ def install(app: Any) -> None:
             )
             if commit:
                 merged = {
+                    **self._unit_converter_state,
                     "category": category_id,
                     "from_unit": source_symbol,
                     "to_unit": target_symbol,

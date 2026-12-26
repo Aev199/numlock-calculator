@@ -6,6 +6,7 @@
   `;
 
   const utilityIcons = {
+    pin: utilityIcon('<path d="m8 2 6 6m-5-5L5 7H3l6 6v-2l4-4M6 10l-4 4"></path>'),
     history: utilityIcon('<path d="M2 3v4h4M2.3 7A5.8 5.8 0 1 1 3 11M8 5v3l2 1.5"></path>'),
     more: utilityIcon('<path d="M3 8h.2M7.9 8h.2M12.8 8h.2" style="stroke-width:2.3"></path>'),
     collapse: utilityIcon('<path d="M9 2.5V7h4.5M13.5 2.5 9 7M7 13.5V9H2.5M2.5 13.5 7 9"></path>'),

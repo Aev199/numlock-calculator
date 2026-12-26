@@ -68,6 +68,7 @@
     showToast(
       copied ? successMessage : 'Не удалось открыть буфер обмена',
     );
+    return copied;
   }
 
   function onInput(event) {
@@ -162,6 +163,7 @@
         setInputValue('');
         if (state.mode === 'calculator') {
           state.calculator.expression = '';
+          saveDraftSoon();
           state.calculator.preview = null;
           ++state.calculator.previewSequence;
         } else {

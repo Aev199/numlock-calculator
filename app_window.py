@@ -294,6 +294,11 @@ def install(app: Any) -> None:
             visible = app._visible
             focused = app._renderer_focused
         if visible and focused:
+            # Only the explicit toggle counts as use. A blur may just be Alt+Tab.
+            try:
+                app._window.evaluate_js("window.__numcalcOnToggleHide?.(); void 0")
+            except Exception:
+                pass
             hide_window()
         elif visible:
             refocus_window()

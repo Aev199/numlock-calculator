@@ -92,6 +92,7 @@ class StabilityTests(unittest.TestCase):
         app.on_numlock_press(was_on_before=True)
         time.sleep(0.03)
         self.assertEqual(app._window.hide_calls, 1)
+        self.assertIn('__numcalcOnToggleHide', app._window.last_script)
 
     def test_visible_unfocused_window_is_refocused_without_mode_reset(self):
         app._renderer_focused = False

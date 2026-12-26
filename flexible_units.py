@@ -446,7 +446,18 @@ def sanitize_state(value: Any) -> dict[str, Any]:
         imported_revision = max(0, int(raw.get("imported_revision", 0)))
     except (TypeError, ValueError):
         imported_revision = 0
+    pairs = {}
+    saved = raw.get("pairs")
+    if isinstance(saved, dict):
+        for key, pair in saved.items():
+            if key not in CATEGORY_BY_ID or not isinstance(pair, list) or len(pair) != 2:
+                continue
+            valid = category_symbols(key)
+            if all(isinstance(unit, str) and unit in valid for unit in pair):
+                pairs[key] = pair
+    pairs[category] = [source, target]
     return {
+        "pairs": pairs,
         "category": category,
         "from_unit": source,
         "to_unit": target,

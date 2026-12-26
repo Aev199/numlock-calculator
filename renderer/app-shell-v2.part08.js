@@ -3,7 +3,9 @@
     bindEvents();
     setInputValue(state.calculator.expression);
     renderResult(null);
+    if (state.calculator.expression) scheduleCalculatorPreview(0);
     renderInterpolation();
+    draftReady = true;
     if (state.ui.onboarding_seen !== true) showOnboarding();
     else restoreEditorFocus();
 

@@ -177,22 +177,23 @@
       for (const entry of entries) {
         const row = document.createElement('div');
         row.className = 'compact-history-row';
+        row.dataset.historyId = entry.id;
         const load = document.createElement('button');
         load.type = 'button';
         load.className = 'compact-history-load';
         load.dataset.historyId = entry.id;
         const expression = document.createElement('span');
         expression.className = 'compact-history-expression';
-        expression.textContent = displayExpression(entry.expression);
+        expression.textContent = groupExpressionDigits(displayExpression(entry.expression));
         const result = document.createElement('strong');
         result.className = 'compact-history-result';
-        result.textContent = historyResultText(entry);
+        result.textContent = groupExpressionDigits(historyResultText(entry));
         result.classList.toggle('is-status', isDefinitionEntry(entry));
         load.append(expression, result);
-        load.title = 'Вставить число в выражение';
+        load.title = 'Выражение — редактировать, результат — вставить';
         load.addEventListener('click', event => {
           closeDrawer(false);
-          if (event.shiftKey) loadHistoryEntry(entry);
+          if (event.shiftKey || event.target === expression) loadHistoryEntry(entry);
           else insertHistoryResult(entry);
         });
 
@@ -202,7 +203,15 @@
         copy.textContent = 'Копировать';
         copy.title = 'Копировать результат';
         copy.addEventListener('click', () => void copyText(entry.result));
-        row.append(load, copy);
+        const pin = document.createElement('button');
+        pin.type = 'button';
+        pin.className = 'compact-pin';
+        pin.innerHTML = utilityIcons.pin;
+        pin.title = entry.pinned ? 'Открепить' : 'Закрепить';
+        pin.setAttribute('aria-label', pin.title);
+        pin.setAttribute('aria-pressed', String(Boolean(entry.pinned)));
+        pin.onclick = () => void toggleHistoryPin(entry);
+        row.append(load, pin, copy);
         list.appendChild(row);
       }
     };
@@ -219,6 +228,11 @@
     list.addEventListener('keydown', event => {
       const target = event.target.closest('.compact-history-load');
       const entry = state.calculator.history.find(item => item.id === target?.dataset.historyId);
+      if (entry && event.key === 'Delete') {
+        event.preventDefault();
+        void deleteHistoryEntry(entry).then(() => search.focus());
+        return;
+      }
       if (entry && event.key === 'Enter') {
         // Handled here so Shift+Enter is told apart from a plain click.
         event.preventDefault();
@@ -367,6 +381,7 @@
   document.addEventListener('keydown', event => {
     // Escape for compact history is handled at capture level so the textarea's
     // normal Escape behavior cannot clear the expression or hide the app first.
+    if (!historyMenu.classList.contains('hidden')) return;
     if (event.key === 'Escape' && compactHistoryOpen()) {
       event.preventDefault();
       event.stopImmediatePropagation();

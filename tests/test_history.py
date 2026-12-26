@@ -11,18 +11,23 @@ sys.modules.setdefault("webview", types.SimpleNamespace(
 ))
 
 import app
-from history_rules import history_worthy
+from history_rules import history_worthy, ordered_history
 
 
 class HistoryRuleTests(unittest.TestCase):
-    def test_bare_numbers_and_repeats_are_not_recorded(self):
-        self.assertFalse(history_worthy("1 500", []))
-        self.assertFalse(history_worthy("-2,5", []))
-        self.assertFalse(history_worthy("  ", []))
-        self.assertTrue(history_worthy("1250*1.2", []))
-        latest = [{"expression": "1250⋅1.2"}]
-        self.assertFalse(history_worthy("1250 * 1.2", latest))
-        self.assertTrue(history_worthy("1250*1.3", latest))
+    def test_only_expressions_are_candidates_for_recording(self):
+        for text in ("1 500", "-2,5", "  ", "+2e-3", "−5"):
+            self.assertFalse(history_worthy(text))
+        self.assertTrue(history_worthy("1250*1.2"))
+
+    def test_pins_survive_migration_and_do_not_consume_slots(self):
+        items = [{"expression": str(i) + "+1", "id": str(i)} for i in range(505)]
+        items[-1]["pinned"] = True
+        items.append(dict(items[0], pinned=True))
+        ordered = ordered_history(items, 500)
+        self.assertEqual(len(ordered), 502)
+        self.assertEqual([row["id"] for row in ordered[:2]], ["0", "504"])
+        self.assertEqual(ordered[-1]["id"], "500")
 
 
 class HistoryApiTests(unittest.TestCase):
@@ -49,7 +54,11 @@ class HistoryApiTests(unittest.TestCase):
         self.assertEqual(self.expressions(), ["17*3", "2+2"])
         # ans still holds the last Enter, not the remembered value.
         self.assertEqual(self.api.preview("ans")["result"], "4")
-        self.assertNotIn("history_entry", self.api.remember_calculation("17*3"))
+        previous = self.api.bootstrap()["history"][0]
+        updated = self.api.remember_calculation("17*3")["history_entry"]
+        self.assertEqual(updated["id"], previous["id"])
+        self.assertGreaterEqual(updated["created_at"], previous["created_at"])
+        self.assertEqual(self.expressions(), ["17*3", "2+2"])
         self.assertNotIn("history_entry", self.api.remember_calculation("17*"))
 
     def test_assignments_are_never_remembered_implicitly(self):
@@ -57,6 +66,57 @@ class HistoryApiTests(unittest.TestCase):
         self.assertNotIn("history_entry", self.api.remember_calculation("c(d) := pi*d^2/4"))
         self.assertEqual(self.expressions(), [])
         self.assertNotIn("span", self.api.bootstrap()["variables"])
+
+    def test_repeat_moves_to_top_but_different_meanings_stay(self):
+        first = self.api.commit("100+200")["history_entry"]
+        self.api.commit("200+100")
+        self.api.commit("100 + 200")
+        rows = self.api.bootstrap()["history"]
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["id"], first["id"])
+        self.api.commit("sin(30)")
+        self.api.set_settings({"angle_mode": "RAD"})
+        self.api.commit("sin(30)")
+        self.assertEqual(self.expressions().count("sin(30)"), 2)
+        for n in (2, 3):
+            self.api.commit(f"span := {n}")
+            self.api.commit("span*2")
+        self.assertEqual(self.expressions().count("span*2"), 2)
+
+    def test_pin_clear_restore_and_unpin(self):
+        first = self.api.commit("8+1")["history_entry"]
+        self.api.commit("3+1")
+        self.api.pin_history(first["id"], True)
+        self.api.commit("5+1")
+        self.api.remember_calculation("8+1")
+        rows = self.api.bootstrap()["history"]
+        self.assertEqual(len(rows), 3)
+        self.assertTrue(rows[0]["pinned"])
+        self.api.clear_history()
+        self.api = app.AppApi(app.Storage(self.path))
+        self.assertEqual(self.expressions(), ["8+1"])
+        self.api.restore_history(rows)
+        self.assertEqual(self.expressions(), ["8+1", "5+1", "3+1"])
+        self.api.pin_history(first["id"], False)
+        self.api.clear_history()
+        self.assertEqual(self.expressions(), [])
+
+    def test_draft_is_separate_and_late_writes_cannot_overwrite_it(self):
+        self.api.save_draft("1250+350+", 2)
+        self.api.save_draft("1250", 1)
+        restored = app.AppApi(app.Storage(self.path)).bootstrap()
+        self.assertEqual(restored["calculator_draft"], "1250+350+")
+        self.assertEqual(restored["history"], [])
+        self.api.save_draft("", 3)
+        self.assertEqual(app.AppApi(app.Storage(self.path)).bootstrap()["calculator_draft"], "")
+
+    def test_clear_does_not_reimport_old_history_on_restart(self):
+        store = app.Storage(self.path)
+        store.set("nlcalc_history", '[{"expr":"1+1","res":"2"}]')
+        migrated = app.AppApi(store)
+        self.assertEqual(len(migrated.bootstrap()["history"]), 1)
+        migrated.clear_history()
+        self.assertEqual(app.AppApi(app.Storage(self.path)).bootstrap()["history"], [])
 
     def test_deleted_entries_come_back_in_order(self):
         for expression in ("1+1", "2+2", "3+3"):
@@ -89,7 +149,9 @@ class HistoryRendererTests(unittest.TestCase):
             "insertHistoryResult",
             "historyDayLabel",
             "'Вернуть'",
-            "window.addEventListener('blur'",
+            "__numcalcOnToggleHide",
+            "pin_history",
+            "save_draft",
         ):
             with self.subTest(marker=marker):
                 self.assertIn(marker, html)

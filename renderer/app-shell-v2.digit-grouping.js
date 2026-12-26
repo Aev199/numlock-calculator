@@ -189,7 +189,8 @@
 
       let response;
       let text;
-      if (state.mode === 'calculator') {
+      const calculator = state.mode === 'calculator';
+      if (calculator) {
         response = (
           state.calculator.previewExpression === state.calculator.expression
           && state.calculator.preview?.ok
@@ -219,7 +220,8 @@
         text = `${copyExpression(expression)} ${state.units.from_unit} = ${response.result} ${state.units.to_unit}`;
       }
 
-      await copyText(text, 'Скопировано');
+      const copied = await copyText(text, 'Скопировано');
+      if (calculator && copied) await rememberCurrentCalculation(expression);
     } catch (_) {
       showToast('Не удалось скопировать вычисление');
     }

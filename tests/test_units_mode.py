@@ -119,6 +119,15 @@ class UnitsModeTests(unittest.TestCase):
         invalid = api.convert_units("sin(30)", "length", "m", "mm")
         self.assertFalse(invalid["ok"])
 
+    def test_remember_pairs_for_other_categories_across_commit(self):
+        app, api, storage = self.make_app()
+        app_units_backend.install(app)
+        api.save_unit_converter_state({"category": "length", "from_unit": "m", "to_unit": "cm"})
+        api.convert_units("1", "pressure", "kPa", "MPa", True)
+        pairs = storage.get("unit_converter_state")["pairs"]
+        self.assertEqual(pairs["length"], ["m", "cm"])
+        self.assertEqual(pairs["pressure"], ["kPa", "MPa"])
+
     def test_converter_returns_the_shared_quantity_shape(self):
         app, api, _storage = self.make_app()
         app_units_backend.install(app)

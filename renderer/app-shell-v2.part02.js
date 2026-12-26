@@ -27,6 +27,7 @@
       '</div>',
       '<div class="history-result" title="Вставить в выражение"></div>',
       '<div class="history-entry-actions">',
+      '  <button class="history-action" type="button" data-history-action="pin"></button>',
       '  <button class="history-action" type="button" data-history-action="copy" title="Копировать результат">⧉</button>',
       '  <button class="history-action" type="button" data-history-action="copy-calculation" title="Копировать выражение и результат">=</button>',
       '  <button class="history-action delete" type="button" data-history-action="delete" title="Удалить запись">×</button>',
@@ -61,6 +62,12 @@
     const result = slot.querySelector('.history-result');
     result.textContent = historyResultText(entry);
     result.classList.toggle('is-status', isDefinitionEntry(entry));
+    const pin = slot.querySelector('[data-history-action="pin"]');
+    pin.title = entry.pinned ? 'Открепить' : 'Закрепить';
+    pin.setAttribute('aria-label', pin.title);
+    pin.setAttribute('aria-pressed', String(Boolean(entry.pinned)));
+    pin.disabled = Boolean(entry.pending);
+    pin.innerHTML = utilityIcons.pin;
     const remove = slot.querySelector('[data-history-action="delete"]');
     remove.disabled = Boolean(entry.pending);
     remove.title = entry.pending ? 'Сохранение записи…' : 'Удалить запись';
@@ -99,12 +106,12 @@
     const fragment = document.createDocumentFragment();
     let day = null;
     for (const entry of filtered) {
-      const key = historyDayKey(entry.created_at);
+      const key = entry.pinned ? 'pinned' : historyDayKey(entry.created_at);
       if (key !== day) {
         day = key;
         const heading = document.createElement('div');
         heading.className = 'history-day';
-        heading.textContent = historyDayLabel(entry.created_at);
+        heading.textContent = entry.pinned ? 'Закреплённые' : historyDayLabel(entry.created_at);
         fragment.appendChild(heading);
       }
       let node = state.calculator.historyNodes.get(entry.id);
@@ -124,8 +131,7 @@
     }
   }
 
-  // Mirrors history_rules.py: a bare number (Enter on a result) and a repeat
-  // of the latest entry add nothing, so they never flash into the list.
+  // Avoid flashing obvious duplicates while the backend checks the result and settings.
   function historyWorthy(expression) {
     const canonical = value => String(value || '').replace(/\s+/g, '').replace(/[⋅×]/g, '*');
     const text = canonical(expression);
@@ -135,7 +141,8 @@
 
   function optimisticHistoryEntry(expression, result) {
     const id = `local-${Date.now()}-${state.calculator.commitSequence}`;
-    state.calculator.history.unshift({
+    const first = state.calculator.history.findIndex(item => !item.pinned);
+    state.calculator.history.splice(first < 0 ? state.calculator.history.length : first, 0, {
       id,
       expression,
       normalized_expression: expression,
@@ -155,37 +162,13 @@
 
   function confirmHistoryEntry(localId, persisted, expectedEpoch) {
     if (!persisted || expectedEpoch !== state.calculator.historyEpoch) return;
-    let needsReconcile = Boolean(normalize(dom.historySearch.value));
-    const localIndex = state.calculator.history.findIndex(
-      entry => entry.id === localId,
-    );
-    const persistedIndex = state.calculator.history.findIndex(
-      entry => entry.id === persisted.id,
-    );
-
-    if (localIndex >= 0) {
-      state.calculator.history[localIndex] = { ...persisted, pending: false };
-      if (persistedIndex >= 0 && persistedIndex !== localIndex) {
-        state.calculator.history.splice(persistedIndex, 1);
-      }
-    } else if (persistedIndex < 0) {
-      state.calculator.history.unshift({ ...persisted, pending: false });
-    }
-
-    const localNode = state.calculator.historyNodes.get(localId);
-    state.calculator.historyNodes.delete(localId);
-    if (localNode) {
-      const oldPersistedNode = state.calculator.historyNodes.get(persisted.id);
-      if (oldPersistedNode && oldPersistedNode !== localNode) {
-        oldPersistedNode.remove();
-        needsReconcile = true;
-      }
-      state.calculator.historyNodes.set(persisted.id, localNode);
-      updateHistoryNode(localNode, persisted);
-    } else {
-      needsReconcile = true;
-    }
-    if (needsReconcile) reconcileHistory();
+    const items = state.calculator.history.filter(item =>
+      item.id !== localId && item.id !== persisted.id);
+    items.unshift(persisted);
+    items.sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned))
+      || String(b.created_at).localeCompare(String(a.created_at)));
+    let recent = 0;
+    refreshHistory(items.filter(item => item.pending || item.pinned || ++recent <= historyLimit));
   }
 
   function rollbackHistoryEntry(localId, expectedEpoch) {

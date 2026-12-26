@@ -1,3 +1,7 @@
+      if (action === 'pin') {
+        await toggleHistoryPin(entry);
+        return;
+      }
       if (action === 'delete') {
         event.stopPropagation();
         await deleteHistoryEntry(entry);
@@ -18,9 +22,11 @@
         return;
       }
       // No confirmation: the toast offers to bring everything back.
-      const cleared = state.calculator.history.filter(entry => !entry.pending);
+      const cleared = state.calculator.history.filter(entry => !entry.pinned);
+      if (!cleared.length) return;
       ++state.calculator.historyEpoch;
-      state.calculator.history = [];
+      state.calculator.historyCursor = -1;
+      state.calculator.history = state.calculator.history.filter(entry => entry.pinned);
       reconcileHistory();
       try {
         await state.api.clear_history();
@@ -39,7 +45,9 @@
     });
 
     dom.category.addEventListener('change', () => {
+      state.units.pairs = unitSnapshot().pairs;
       state.units.category = dom.category.value;
+      [state.units.from_unit, state.units.to_unit] = state.units.pairs[state.units.category] || ['', ''];
       renderUnitControls(true);
       ++state.units.previewSequence;
       state.units.preview = null;
@@ -210,6 +218,8 @@
     state.activeProfile = data.active_profile || null;
     state.profileConstants = data.profile_constants || {};
     state.calculator.history = data.history || [];
+    historyLimit = data.history_limit || 500;
+    state.calculator.expression = data.calculator_draft || '';
     setCatalog(data.suggestions || []);
 
     const unitData = data.unit_converter || {};

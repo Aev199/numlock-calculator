@@ -24,7 +24,7 @@ from calc_engine import (
     normalize_expression,
     serialize_dimensions,
 )
-from history_rules import history_worthy
+from history_rules import history_worthy, ordered_history, record
 from hotkey_config import (
     DEFAULT_HOTKEY, NAVIGATION_PROFILES, navigation_hotkey_conflict,
     normalize_navigation_profile, validate_hotkey,
@@ -176,7 +176,7 @@ class AppApi:
             self._session.restore_ans(state.get("ans"))
         saved_history = storage.get("history", [])
         self._history: list[dict[str, Any]] = saved_history if isinstance(saved_history, list) else []
-        if not self._history:
+        if not self._history and storage.get("history") is None:
             legacy_history = storage.get("nlcalc_history")
             if isinstance(legacy_history, str):
                 try:
@@ -206,7 +206,10 @@ class AppApi:
             self._normalize_history_item(item, index)
             for index, item in enumerate(self._history)
             if isinstance(item, dict)
-        ][:MAX_HISTORY]
+        ]
+        self._history = ordered_history(self._history, MAX_HISTORY)
+        self._draft = str(storage.get("calculator_draft", "") or "")
+        self._draft_revision = 0
         saved_ui = storage.get("ui_settings", {})
         self._ui_settings = saved_ui if isinstance(saved_ui, dict) else {}
         if "theme" not in self._ui_settings:
@@ -284,14 +287,16 @@ class AppApi:
     def _persist(self) -> None:
         self._storage.update({
             "engine_state": self._session.export_state(),
-            "history": self._history[:MAX_HISTORY],
+            "history": list(self._history),
         })
 
     def bootstrap(self) -> dict[str, Any]:
         with self._lock:
             return {
                 "settings": self._session.settings.as_dict(),
-                "history": self._history[:MAX_HISTORY],
+                "history": list(self._history),
+                "history_limit": MAX_HISTORY,
+                "calculator_draft": self._draft,
                 "variables": {
                     key: self._session.format_quantity(value)
                     for key, value in sorted(self._session.variables.items())
@@ -310,12 +315,10 @@ class AppApi:
         with self._lock:
             evaluation = self._session.evaluate(expression, commit=True)
             response = evaluation.as_dict()
-            if evaluation.ok and history_worthy(expression, self._history):
+            if evaluation.ok and history_worthy(expression):
                 self._sequence += 1
                 entry = make_history_entry(evaluation, self._session.settings, self._sequence).as_dict()
-                self._history.insert(0, entry)
-                self._history = self._history[:MAX_HISTORY]
-                response["history_entry"] = entry
+                response["history_entry"] = record(self._history, entry, MAX_HISTORY)
                 self._persist()
             return response
 
@@ -437,13 +440,12 @@ class AppApi:
             if (
                 not evaluation.ok
                 or evaluation.assigned_variable
-                or not history_worthy(expression, self._history)
+                or not history_worthy(expression)
             ):
                 return {"ok": evaluation.ok}
             self._sequence += 1
             entry = make_history_entry(evaluation, self._session.settings, self._sequence).as_dict()
-            self._history.insert(0, entry)
-            self._history = self._history[:MAX_HISTORY]
+            record(self._history, entry, MAX_HISTORY)
             self._persist()
             return {"ok": True, "history_entry": entry}
 
@@ -455,14 +457,28 @@ class AppApi:
             restored = [
                 item for item in entries if isinstance(item, dict) and item.get("id") not in known
             ] if isinstance(entries, list) else []
-            merged = sorted(
-                self._history + restored,
-                key=lambda item: str(item.get("created_at", "")),
-                reverse=True,
-            )
-            self._history = merged[:MAX_HISTORY]
+            self._history = ordered_history(self._history + restored, MAX_HISTORY)
             self._persist()
             return self._history
+
+    def pin_history(self, entry_id: str, pinned: bool) -> list[dict[str, Any]]:
+        with self._lock:
+            for item in self._history:
+                if item["id"] == entry_id:
+                    item["pinned"] = bool(pinned)
+                    break
+            self._history = ordered_history(self._history, MAX_HISTORY)
+            self._persist()
+            return list(self._history)
+
+    def save_draft(self, expression: str, revision: int) -> None:
+        with self._lock:
+            if revision <= self._draft_revision:
+                return
+            self._draft_revision = revision
+            if expression != self._draft:
+                self._storage.set("calculator_draft", expression)
+                self._draft = expression
 
     def delete_history(self, entry_id: str) -> list[dict[str, Any]]:
         with self._lock:
@@ -472,7 +488,7 @@ class AppApi:
 
     def clear_history(self) -> bool:
         with self._lock:
-            self._history = []
+            self._history = [item for item in self._history if item.get("pinned")]
             self._persist()
             return True
 
@@ -711,6 +727,16 @@ def request_quit() -> None:
     if _quitting:
         return
     _quitting = True
+    if _window is not None:
+        try:
+            snapshot = _window.evaluate_js("window.__numcalcSnapshot?.()")
+            if snapshot:
+                _api.save_draft(snapshot["draft"], snapshot["revision"])
+                _api.save_unit_converter_state(snapshot["units"])
+                _api.save_interpolation_state(snapshot["interpolation"])
+        except Exception:
+            # WebView may already be gone. The regular debounced saves remain.
+            pass
     unregister_hotkeys()
     if _window is not None:
         try:
