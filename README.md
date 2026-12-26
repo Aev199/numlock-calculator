@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Aev199/numlock-calculator/releases/tag/v1.6.0-beta.3"><b>Скачать NumCalc 1.6.0-beta.3</b></a>
+  <a href="https://github.com/Aev199/numlock-calculator/releases/tag/v1.6.0-beta.4"><b>Скачать NumCalc 1.6.0-beta.4</b></a>
   ·
   <a href="CHANGELOG.md">Что нового</a>
   ·
@@ -18,7 +18,7 @@
 
 ---
 
-**NumCalc 1.6.0-beta.3** — идеологическое продолжение [NumLock Calculator](https://nlcalc.narod.ru/) Владимира Потапова. Это самостоятельный проект, а не официальная новая версия оригинала.
+**NumCalc 1.6.0-beta.4** — идеологическое продолжение [NumLock Calculator](https://nlcalc.narod.ru/) Владимира Потапова. Это самостоятельный проект, а не официальная новая версия оригинала.
 
 ## Как пользоваться
 
@@ -104,7 +104,7 @@ NumCalc сам проверяет, вышла ли новая версия, и �
 
 ## Установка
 
-1. Скачайте `NumCalc-1.6.0-beta.3-windows-x64.zip` со [страницы выпуска](https://github.com/Aev199/numlock-calculator/releases/tag/v1.6.0-beta.3).
+1. Скачайте `NumCalc-1.6.0-beta.4-windows-x64.zip` со [страницы выпуска](https://github.com/Aev199/numlock-calculator/releases/tag/v1.6.0-beta.4).
 2. Распакуйте в любую папку и запустите `NumCalc.exe`.
 
 Устанавливать ничего не нужно. Работает на Windows 10 и 11 (нужен WebView2, в современных Windows он уже есть). Windows может предупредить о неизвестном издателе — это потому, что программа не подписана.
