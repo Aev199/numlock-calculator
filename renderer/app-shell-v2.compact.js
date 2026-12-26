@@ -344,7 +344,7 @@
     compactHelp.className = 'settings-compact-help';
     compactHelp.textContent = compactNavigationHelp();
     section.append(compactLabel, compactHelp);
-    content.prepend(section);
+    content.querySelector('#settingsGeneral').prepend(section);
 
     const checkbox = compactLabel.querySelector('#compactMode');
     checkbox.checked = compactModeEnabled();
@@ -354,7 +354,7 @@
       try {
         const compact = await persistCompactMode(enabled);
         checkbox.checked = compact;
-        if (compact) closeDrawer(false);
+        if (compact) closeDrawer();
       } catch (_) {
         checkbox.checked = compactModeEnabled();
         showToast('Не удалось переключить компактный режим');
@@ -376,6 +376,7 @@
 
     if (!dom.onboardingOverlay.classList.contains('hidden')) return;
 
+    if (event.target?.closest?.('#globalHotkeyCapture')) return;
     const direction = navigationDirection(event);
     if (direction === 'up' || direction === 'down') {
       event.preventDefault();

@@ -312,13 +312,8 @@
     overflow-y: auto;
   }
 
-  .unit-route {
-    grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr);
-    gap: 5px;
-  }
-
   .unit-picker-card {
-    gap: 3px;
+    gap: 6px;
   }
 
   .unit-picker-card > span {
@@ -327,8 +322,8 @@
   }
 
   .swap-units-button {
-    width: 28px;
-    height: 31px;
+    width: 34px;
+    height: 34px;
     border-radius: 3px;
     font-size: 14px;
   }

@@ -92,6 +92,6 @@
 
     const compact = content.querySelector('.settings-compact-section');
     if (compact) compact.after(section);
-    else content.prepend(section);
+    else content.querySelector('#settingsGeneral').prepend(section);
     renderAccentOptions();
   };

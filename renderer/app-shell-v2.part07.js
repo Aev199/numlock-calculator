@@ -63,11 +63,13 @@
       persistUnitsSoon();
     });
     dom.swapUnits.addEventListener('click', () => {
+      const current = state.units.previewExpression === state.units.expression
+        && state.units.previewContext === unitContext() ? state.units.preview : null;
       const previous = state.units.from_unit;
       state.units.from_unit = state.units.to_unit;
       state.units.to_unit = previous;
-      if (state.units.preview?.ok && state.units.preview.result) {
-        state.units.expression = String(state.units.preview.result);
+      if (current?.ok && current.result != null) {
+        state.units.expression = String(current.result);
         setInputValue(state.units.expression);
       }
       renderUnitControls();
@@ -82,6 +84,18 @@
     dom.variablesButton.addEventListener('click', () => openDrawer('variables'));
     dom.formulasButton.addEventListener('click', () => openDrawer('formulas'));
     dom.drawerClose.addEventListener('click', () => closeDrawer());
+    dom.drawerOverlay.addEventListener('keydown', event => {
+      if (event.key !== 'Tab' || event.ctrlKey || event.metaKey || event.altKey) return;
+      const controls = Array.from(dom.drawerOverlay.querySelectorAll(
+        'button, input, select, textarea, a[href], [tabindex]',
+      )).filter(el => el.tabIndex >= 0 && !el.disabled && el.getClientRects().length);
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (first && event.target === (event.shiftKey ? first : last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+    });
     dom.paletteOverlay.addEventListener('mousedown', event => {
       if (event.target === dom.paletteOverlay) closePalette();
     });
@@ -156,7 +170,7 @@
     dom.quitButton.addEventListener('click', () => state.api.quit_app());
 
     document.addEventListener('keydown', event => {
-      if (!isPaletteShortcut(event)) return;
+      if (!isPaletteShortcut(event) || !dom.drawerOverlay.classList.contains('hidden')) return;
       event.preventDefault();
       event.stopPropagation();
       if (state.mode !== 'calculator') return;

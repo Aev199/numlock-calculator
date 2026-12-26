@@ -83,13 +83,43 @@
       .join(' + ');
   }
 
-  function escapeHtml(value) {
-    return String(value)
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;')
-      .replaceAll('"', '&quot;')
-      .replaceAll("'", '&#39;');
+  function setupSettingsTabs(content) {
+    const nav = document.createElement('div');
+    nav.className = 'settings-tabs';
+    nav.setAttribute('role', 'tablist');
+    nav.setAttribute('aria-label', 'Разделы настроек');
+    const pages = Array.from(content.children);
+    function activate(index) {
+      pages.forEach((page, i) => {
+        const active = index === i;
+        page.classList.toggle('hidden', !active);
+        nav.children[i].setAttribute('aria-selected', String(active));
+        nav.children[i].tabIndex = active ? 0 : -1;
+      });
+      content.scrollTop = 0;
+      nav.children[index].focus();
+    }
+    pages.forEach((page, i) => {
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.textContent = page.dataset.label;
+      tab.id = page.id + 'Tab';
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', page.id);
+      page.setAttribute('role', 'tabpanel');
+      page.setAttribute('aria-labelledby', tab.id);
+      tab.addEventListener('click', () => activate(i));
+      tab.addEventListener('keydown', event => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: pages.length - 1 }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        activate((next + pages.length) % pages.length);
+      });
+      nav.appendChild(tab);
+    });
+    content.before(nav);
+    activate(0);
   }
 
   function renderSettingsDrawer() {
@@ -100,75 +130,78 @@
     const content = document.createElement('div');
     content.className = 'settings-content';
     content.innerHTML = `
-      <section class="settings-section">
-        <span class="settings-label">Формат результатов</span>
-        <div class="format-settings-grid">
-          <label class="format-setting">
-            <span>Вид записи</span>
-            <select id="numberFormatSelect" class="settings-select">
-              <option value="auto">Автоматический</option>
-              <option value="engineering">Инженерный (e кратно 3)</option>
-            </select>
+      <div id="settingsGeneral" data-label="Общие">
+        <section class="settings-section">
+          <span class="settings-label">Ввод и окно</span>
+          <label class="settings-checkbox">
+            <input id="selectResultOnEnter" type="checkbox">
+            <span>Выделять результат в строке ввода</span>
           </label>
-          <label class="format-setting">
-            <span>Знаков после запятой</span>
-            <input id="precisionInput" class="settings-number" type="number" min="0" max="15" step="1">
+          <p class="settings-help">Новое выражение сразу заменит результат.</p>
+          <div class="hotkey-status" id="behaviorStatus" role="status"></div>
+          <label class="settings-checkbox">
+            <input id="focusCalculatorOnRestore" type="checkbox">
+            <span>При открытии окна переходить в калькулятор</span>
           </label>
-          <label class="format-setting">
-            <span>Разделитель</span>
-            <select id="decimalSeparatorSelect" class="settings-select">
-              <option value=".">Точка (1.23)</option>
-              <option value=",">Запятая (1,23)</option>
-            </select>
-          </label>
-        </div>
-        <div class="hotkey-status" id="formatStatus" role="status"></div>
-      </section>
-      <section class="settings-section">
-        <span class="settings-label">После Enter</span>
-        <label class="settings-checkbox">
-          <input id="selectResultOnEnter" type="checkbox">
-          <span>Выделять результат в строке ввода</span>
-        </label>
-        <p class="settings-help">Новое выражение сразу заменит результат.</p>
-        <div class="hotkey-status" id="behaviorStatus" role="status"></div>
-        <label class="settings-checkbox">
-          <input id="focusCalculatorOnRestore" type="checkbox">
-          <span>При открытии окна переходить в калькулятор</span>
-        </label>
-      </section>
-      <div class="settings-divider" aria-hidden="true"></div>
-      <section class="settings-section">
-        <label class="settings-label" for="navigationProfileSelect">Горячие клавиши навигации</label>
-        <select id="navigationProfileSelect" class="settings-select" aria-describedby="navigationProfileHelp">
-          <option value="alt_arrows">Alt + стрелки (по умолчанию)</option>
-          <option value="ctrl_shift_wasd">Ctrl+Shift + WASD</option>
-          <option value="ctrl_shift_arrows">Ctrl+Shift + стрелки</option>
-          <option value="off">Отключены</option>
-        </select>
-        <p class="settings-help" id="navigationProfileHelp"></p>
-        <div class="hotkey-status" id="navigationProfileStatus" role="status"></div>
-      </section>
-      <div class="settings-divider" aria-hidden="true"></div>
-      <section class="settings-section">
-        <label class="settings-label" for="globalHotkeyCapture">Глобальная клавиша</label>
-        <div class="hotkey-capture-row">
-          <input class="hotkey-capture" id="globalHotkeyCapture" type="text" readonly
-            aria-describedby="globalHotkeyHelp globalHotkeyStatus">
-          <button class="hotkey-save" id="globalHotkeySave" type="button">Сохранить</button>
-        </div>
-        <p class="settings-help" id="globalHotkeyHelp">
-          Нажмите поле, затем нужную комбинацию.
-        </p>
-        <div class="hotkey-status" id="globalHotkeyStatus" role="status"></div>
-      </section>
-      <div class="settings-divider" aria-hidden="true"></div>
-      <section class="settings-section">
-        <span class="settings-label">Текущая комбинация</span>
-    <p class="settings-help">${escapeHtml(hotkeyDisplay(state.ui.global_hotkey || 'num lock'))}</p>
-      </section>
+        </section>
+      </div>
+      <div id="settingsNumbers" data-label="Числа">
+        <section class="settings-section">
+          <span class="settings-label">Формат результатов</span>
+          <div class="format-settings-grid">
+            <label class="format-setting">
+              <span>Вид записи</span>
+              <select id="numberFormatSelect" class="settings-select">
+                <option value="auto">Автоматический</option>
+                <option value="engineering">Инженерный (e кратно 3)</option>
+              </select>
+            </label>
+            <label class="format-setting">
+              <span>Знаков после запятой</span>
+              <input id="precisionInput" class="settings-number" type="number" min="0" max="15" step="1">
+            </label>
+            <label class="format-setting">
+              <span>Разделитель</span>
+              <select id="decimalSeparatorSelect" class="settings-select">
+                <option value=".">Точка (1.23)</option>
+                <option value=",">Запятая (1,23)</option>
+              </select>
+            </label>
+          </div>
+          <div class="hotkey-status" id="formatStatus" role="status"></div>
+        </section>
+      </div>
+      <div id="settingsKeys" data-label="Клавиши">
+        <section class="settings-section">
+          <label class="settings-label" for="navigationProfileSelect">Горячие клавиши навигации</label>
+          <select id="navigationProfileSelect" class="settings-select" aria-describedby="navigationProfileHelp">
+            <option value="alt_arrows">Alt + стрелки (по умолчанию)</option>
+            <option value="ctrl_shift_wasd">Ctrl+Shift + WASD</option>
+            <option value="ctrl_shift_arrows">Ctrl+Shift + стрелки</option>
+            <option value="off">Отключены</option>
+          </select>
+          <p class="settings-help" id="navigationProfileHelp"></p>
+          <div class="hotkey-status" id="navigationProfileStatus" role="status"></div>
+        </section>
+        <div class="settings-divider" aria-hidden="true"></div>
+        <section class="settings-section">
+          <label class="settings-label" for="globalHotkeyCapture">Глобальная клавиша</label>
+          <div class="hotkey-capture-row">
+            <input class="hotkey-capture" id="globalHotkeyCapture" type="text" readonly
+              aria-describedby="globalHotkeyHelp globalHotkeyStatus">
+            <button class="hotkey-save" id="globalHotkeySave" type="button">Сохранить</button>
+          </div>
+          <p class="settings-help" id="globalHotkeyHelp">
+            Нажмите поле, затем нужную комбинацию.
+          </p>
+          <div class="hotkey-status" id="globalHotkeyStatus" role="status"></div>
+        </section>
+      </div>
+      <div id="settingsUpdates" data-label="Обновления">
+      </div>
     `;
     dom.drawerContent.appendChild(content);
+    setupSettingsTabs(content);
 
     const capture = content.querySelector('#globalHotkeyCapture');
     const save = content.querySelector('#globalHotkeySave');
@@ -321,9 +354,12 @@
       capture.value = hotkeyDisplay(pending);
     });
     capture.addEventListener('keydown', event => {
+      if (event.key === 'Tab' && !event.ctrlKey && !event.altKey && !event.metaKey) return;
       event.preventDefault();
       event.stopPropagation();
       if (event.key === 'Escape') {
+        pending = state.ui.global_hotkey || 'num lock';
+        save.disabled = true;
         capture.blur();
         setStatus('Изменение отменено');
         return;

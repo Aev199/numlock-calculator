@@ -255,9 +255,6 @@
     renderSettingsDrawerWithoutUpdates();
     const content = dom.drawerContent.querySelector('.settings-content');
     if (!content || content.querySelector('.settings-updates')) return;
-    const divider = document.createElement('div');
-    divider.className = 'settings-divider';
-    divider.setAttribute('aria-hidden', 'true');
     const section = document.createElement('section');
     section.className = 'settings-section settings-updates';
     section.innerHTML = `
@@ -277,7 +274,7 @@
       </div>
       <div class="hotkey-status" id="updateStatus" role="status"></div>
     `;
-    content.append(divider, section);
+    content.querySelector('#settingsUpdates').append(section);
 
     const save = () => callUpdates('update_set_preferences', {
       auto: section.querySelector('#updateAuto').checked,

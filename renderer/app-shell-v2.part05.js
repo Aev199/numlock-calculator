@@ -165,7 +165,8 @@
     dom.drawerOverlay.classList.add('hidden');
     dom.drawerOverlay.setAttribute('aria-hidden', 'true');
     delete dom.drawerOverlay.dataset.drawerKind;
-    if (focus) restoreEditorFocus();
+    if (focus && state.mode === 'interpolation') interpolationField(INTERPOLATION_FIELDS[0])?.focus();
+    else if (focus) restoreEditorFocus();
   }
 
   function memoryIsEmpty(value) {

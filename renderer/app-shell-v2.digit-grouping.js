@@ -229,7 +229,7 @@
   renderSettingsDrawer = function renderSettingsDrawerWithClipboardGrouping() {
     renderSettingsDrawerWithoutClipboardGrouping();
     const formatSection = dom.drawerContent.querySelector(
-      '.settings-content .settings-section',
+      '#settingsNumbers .settings-section',
     );
     const formatStatus = formatSection?.querySelector('#formatStatus');
     if (!formatSection || !formatStatus) return;

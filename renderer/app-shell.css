@@ -790,9 +790,18 @@ body[data-app-mode="units"] .result-unit-badge {
 
 .unit-route {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr);
-  align-items: end;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px 10px;
+}
+
+.unit-route .swap-units-button {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+}
+
+.unit-route .swap-units-button svg {
+  transform: rotate(90deg);
 }
 
 .unit-picker-card {
@@ -1149,11 +1158,6 @@ kbd {
 
   .search-field {
     width: 112px;
-  }
-
-  .unit-route {
-    grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr);
-    gap: 5px;
   }
 
   .swap-units-button {

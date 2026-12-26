@@ -1,6 +1,41 @@
 .settings-content {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px;
+}
+
+.settings-content > [role="tabpanel"] {
   display: grid;
-  gap: 12px;
+  gap: 14px;
+}
+
+.settings-tabs {
+  display: flex;
+  padding: 0 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-tabs button {
+  flex: 1 0 auto;
+  min-height: 33px;
+  padding: 0 6px;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.settings-tabs button:hover {
+  color: var(--text);
+}
+
+.settings-tabs button[aria-selected="true"] {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
 }
 
 .settings-section {
@@ -24,7 +59,10 @@
 }
 
 #drawerOverlay[data-drawer-kind="settings"] .drawer-content {
-  padding: 10px 12px;
+  padding: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
 }
 
 .format-settings-grid {
