@@ -217,6 +217,7 @@
     );
     setSelection(cursor);
     if (state.mode === 'calculator') {
+      state.calculator.showingResult = false;
       state.calculator.expression = dom.input.value;
       scheduleCalculatorPreview();
       updateCompletion();

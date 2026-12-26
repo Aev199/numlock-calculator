@@ -209,6 +209,7 @@ class AppApi:
         ]
         self._history = ordered_history(self._history, MAX_HISTORY)
         self._draft = str(storage.get("calculator_draft", "") or "")
+        self._draft_is_result = bool(storage.get("draft_is_result", False))
         self._draft_revision = 0
         saved_ui = storage.get("ui_settings", {})
         self._ui_settings = saved_ui if isinstance(saved_ui, dict) else {}
@@ -297,6 +298,7 @@ class AppApi:
                 "history": list(self._history),
                 "history_limit": MAX_HISTORY,
                 "calculator_draft": self._draft,
+                "draft_is_result": self._draft_is_result,
                 "variables": {
                     key: self._session.format_quantity(value)
                     for key, value in sorted(self._session.variables.items())
@@ -319,6 +321,7 @@ class AppApi:
                 self._sequence += 1
                 entry = make_history_entry(evaluation, self._session.settings, self._sequence).as_dict()
                 response["history_entry"] = record(self._history, entry, MAX_HISTORY)
+            if evaluation.ok:
                 self._persist()
             return response
 
@@ -471,14 +474,15 @@ class AppApi:
             self._persist()
             return list(self._history)
 
-    def save_draft(self, expression: str, revision: int) -> None:
+    def save_draft(self, expression: str, revision: int, is_result: bool = False) -> None:
         with self._lock:
             if revision <= self._draft_revision:
                 return
             self._draft_revision = revision
-            if expression != self._draft:
-                self._storage.set("calculator_draft", expression)
+            if expression != self._draft or is_result != self._draft_is_result:
+                self._storage.update({"calculator_draft": expression, "draft_is_result": is_result})
                 self._draft = expression
+                self._draft_is_result = is_result
 
     def delete_history(self, entry_id: str) -> list[dict[str, Any]]:
         with self._lock:
@@ -731,7 +735,7 @@ def request_quit() -> None:
         try:
             snapshot = _window.evaluate_js("window.__numcalcSnapshot?.()")
             if snapshot:
-                _api.save_draft(snapshot["draft"], snapshot["revision"])
+                _api.save_draft(snapshot["draft"], snapshot["revision"], snapshot.get("isResult", False))
                 _api.save_unit_converter_state(snapshot["units"])
                 _api.save_interpolation_state(snapshot["interpolation"])
         except Exception:

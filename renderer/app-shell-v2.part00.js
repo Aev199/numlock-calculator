@@ -106,6 +106,7 @@
       previewTimer: null,
       commitSequence: 0,
       pendingCommits: 0,
+      showingResult: false,
       historyEpoch: 0,
       history: [],
       historyNodes: new Map(),
@@ -214,6 +215,11 @@
   }
 
   function applySettings(next) {
+    if (Object.keys(next || {}).some(key => next[key] !== state.settings[key])) {
+      state.calculator.preview = null;
+      state.units.preview = null;
+      state.interpolation.result = null;
+    }
     state.settings = { ...state.settings, ...(next || {}) };
     dom.angleMode.textContent = state.settings.angle_mode;
     dom.numberBase.textContent = state.settings.number_base;

@@ -119,6 +119,24 @@ class UnitsModeTests(unittest.TestCase):
         invalid = api.convert_units("sin(30)", "length", "m", "mm")
         self.assertFalse(invalid["ok"])
 
+    def test_plain_number_updates_converter_without_a_history_row(self):
+        app, api, storage = self.make_app()
+        app_units_backend.install(app)
+        api.commit("2+2")
+        result = api.commit("123")
+        self.assertNotIn("history_entry", result)
+        self.assertEqual(result["calculator_handoff"]["revision"], 2)
+        self.assertEqual(storage.get("calculator_handoff")["value"], "123")
+        self.assertEqual(len(storage.get("history")), 1)
+
+    def test_commit_before_debounced_category_save(self):
+        app, api, storage = self.make_app()
+        app_units_backend.install(app)
+        api.convert_units("1", "pressure", "kPa", "MPa", True, 0, {"length": ["m", "cm"]})
+        pairs = storage.get("unit_converter_state")["pairs"]
+        self.assertEqual(pairs["length"], ["m", "cm"])
+        self.assertEqual(pairs["pressure"], ["kPa", "MPa"])
+
     def test_remember_pairs_for_other_categories_across_commit(self):
         app, api, storage = self.make_app()
         app_units_backend.install(app)

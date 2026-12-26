@@ -63,6 +63,7 @@ def install(app: Any) -> None:
                 ).as_dict()
                 response["history_entry"] = record(self._history, entry, app.MAX_HISTORY)
 
+            if evaluation.ok:
                 plain = plain_result(response)
                 if plain:
                     self._calculator_handoff = {
@@ -109,6 +110,7 @@ def install(app: Any) -> None:
         to_unit: str,
         commit: bool = False,
         imported_revision: int | None = None,
+        pairs: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         ensure_state(self)
         with self._lock:
@@ -178,6 +180,7 @@ def install(app: Any) -> None:
             if commit:
                 merged = {
                     **self._unit_converter_state,
+                    "pairs": pairs if isinstance(pairs, dict) else self._unit_converter_state.get("pairs", {}),
                     "category": category_id,
                     "from_unit": source_symbol,
                     "to_unit": target_symbol,

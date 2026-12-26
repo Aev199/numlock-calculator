@@ -40,6 +40,13 @@ class HistoryApiTests(unittest.TestCase):
     def expressions(self):
         return [item["expression"] for item in self.api.bootstrap()["history"]]
 
+    def test_plain_number_updates_ans_across_restart_without_a_history_row(self):
+        self.api.commit("2+2")
+        self.api.commit("123")
+        self.api = app.AppApi(app.Storage(self.path))
+        self.assertEqual(self.api.preview("ans")["result"], "123")
+        self.assertEqual(self.expressions(), ["2+2"])
+
     def test_enter_on_a_result_adds_nothing(self):
         self.assertIn("history_entry", self.api.commit("1250*1.2"))
         response = self.api.commit("1500")
@@ -100,6 +107,13 @@ class HistoryApiTests(unittest.TestCase):
         self.api.pin_history(first["id"], False)
         self.api.clear_history()
         self.assertEqual(self.expressions(), [])
+
+    def test_restored_result_is_distinct_from_identical_typed_input(self):
+        self.api.save_draft("7 м", 1, True)
+        self.assertTrue(app.AppApi(app.Storage(self.path)).bootstrap()["draft_is_result"])
+        self.api.save_draft("7 м", 2)
+        self.api.save_draft("7 м", 1, True)
+        self.assertFalse(app.AppApi(app.Storage(self.path)).bootstrap()["draft_is_result"])
 
     def test_draft_is_separate_and_late_writes_cannot_overwrite_it(self):
         self.api.save_draft("1250+350+", 2)

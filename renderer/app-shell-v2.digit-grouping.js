@@ -178,7 +178,7 @@
     try {
       if (
         state.mode === 'calculator'
-        && isStandaloneClipboardNumber(expression)
+        && (state.calculator.showingResult || isStandaloneClipboardNumber(expression))
       ) {
         await copyText(
           displayExpression(expression),

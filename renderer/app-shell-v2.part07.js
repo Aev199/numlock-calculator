@@ -219,6 +219,7 @@
     state.profileConstants = data.profile_constants || {};
     state.calculator.history = data.history || [];
     historyLimit = data.history_limit || 500;
+    state.calculator.showingResult = Boolean(data.draft_is_result);
     state.calculator.expression = data.calculator_draft || '';
     setCatalog(data.suggestions || []);
 

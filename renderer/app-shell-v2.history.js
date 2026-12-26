@@ -10,7 +10,7 @@
   function saveDraftSoon() {
     clearTimeout(draftTimer);
     draftTimer = setTimeout(() => {
-      state.api.save_draft(state.calculator.expression, ++draftRevision)
+      state.api.save_draft(state.calculator.expression, ++draftRevision, state.calculator.showingResult)
         .catch(() => showToast('Не удалось сохранить черновик'));
     }, SAVE_DELAY);
   }
@@ -18,12 +18,14 @@
   window.__numcalcSnapshot = () => draftReady && ({
     draft: state.calculator.expression,
     revision: ++draftRevision,
+    isResult: state.calculator.showingResult,
     units: unitSnapshot(),
     interpolation: { one_d: interpolationValues() },
   });
 
   window.__numcalcOnToggleHide = () => {
-    if (draftReady && state.mode === 'calculator' && !state.calculator.pendingCommits) {
+    if (draftReady && state.mode === 'calculator'
+        && !state.calculator.pendingCommits && !state.calculator.showingResult) {
       void rememberCurrentCalculation(normalize(dom.input.value));
     }
   };

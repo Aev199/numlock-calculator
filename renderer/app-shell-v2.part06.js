@@ -46,6 +46,7 @@
         state.calculator.historyCursor + direction,
       ),
     );
+    state.calculator.showingResult = false;
     state.calculator.expression = state.calculator.historyCursor === -1
       ? state.calculator.historyDraft
       : history[state.calculator.historyCursor].expression;
@@ -55,6 +56,7 @@
 
   function loadHistoryEntry(entry) {
     if (entry.pending) return;
+    state.calculator.showingResult = false;
     state.calculator.expression = entry.expression;
     setInputValue(entry.expression);
     state.calculator.historyCursor = -1;
@@ -75,6 +77,7 @@
     typingFeedback(event);
     rememberSelection();
     if (state.mode === 'calculator') {
+      state.calculator.showingResult = false;
       state.calculator.expression = dom.input.value;
       state.calculator.historyCursor = -1;
       scheduleCalculatorPreview();
@@ -162,6 +165,7 @@
       } else if (dom.input.value) {
         setInputValue('');
         if (state.mode === 'calculator') {
+          state.calculator.showingResult = false;
           state.calculator.expression = '';
           saveDraftSoon();
           state.calculator.preview = null;

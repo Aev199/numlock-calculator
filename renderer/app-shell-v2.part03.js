@@ -14,6 +14,10 @@
   }
 
   async function commitCalculator() {
+    if (state.calculator.showingResult) {
+      selectEditorResultAfterEnter();
+      return;
+    }
     cancelCalculatorPreview();
     const expression = normalize(state.calculator.expression);
     if (!expression) return;
@@ -56,6 +60,7 @@
 
     if (optimisticResult) {
       if (historyWorthy(expression)) localId = optimisticHistoryEntry(expression, optimisticResult);
+      state.calculator.showingResult = true;
       state.calculator.expression = optimisticResult;
       setInputValue(optimisticResult);
       state.calculator.preview = {
@@ -88,6 +93,7 @@
           && state.calculator.expression === visibleCommittedValue
         );
         if (stillCurrent) {
+          state.calculator.showingResult = false;
           state.calculator.expression = expression;
           if (state.mode === 'calculator') setInputValue(expression);
           state.calculator.preview = response;
@@ -111,6 +117,7 @@
       );
       if (stillCurrent) {
         state.calculator.expression = result;
+        state.calculator.showingResult = true;
         state.calculator.preview = { ...response, expression: result, result };
         state.calculator.previewExpression = result;
         if (state.mode === 'calculator') {
@@ -133,6 +140,7 @@
         && state.calculator.expression === visibleCommittedValue
       );
       if (stillCurrent) {
+        state.calculator.showingResult = false;
         state.calculator.expression = expression;
         state.calculator.preview = null;
         state.calculator.previewExpression = '';
@@ -186,6 +194,7 @@
         context.split('|')[2],
         true,
         state.units.imported_revision,
+        unitSnapshot().pairs,
       );
       const stillCurrent = (
         state.units.commitSequence === commitId

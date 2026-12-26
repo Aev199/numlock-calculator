@@ -292,9 +292,11 @@
         if (state.mode === 'calculator') {
           setInputValue(state.calculator.expression);
           scheduleCalculatorPreview(0);
-        } else {
+        } else if (state.mode === 'units') {
           setInputValue(state.units.expression);
           scheduleUnitsPreview(0);
+        } else {
+          void calculateInterpolation();
         }
         setFormatStatus('');
       } catch (_) {

@@ -323,6 +323,8 @@
       && !event.shiftKey
       && event.code === 'KeyC'
       && dom.drawerOverlay.classList.contains('hidden')
+      && event.target !== dom.historySearch
+      && !paletteIsOpen()
       // A focused history row copies its own calculation.
       && !event.target.closest?.('.history-entry, .compact-history-load')
     ) {
